@@ -102,6 +102,8 @@ const es = {
     preset_colors: 'Preajustes sugeridos',
     apply: 'Aplicar color',
     tomorrow: 'Mañana',
+    error_generic: 'No se pudo guardar el orden.',
+    you: 'Tú',
   },
 
   auth: {
@@ -458,6 +460,16 @@ const es = {
     copy_success: 'La tarea se ha copiado a tu lista.',
     copy_error: 'No se pudo copiar la tarea',
     photo_downloading: 'Descargando...',
+    add_date_action: '+ Añadir fecha',
+    complete_with_date: '+ Con fecha',
+    mark_as_pending_msg: '¿Deseas volver a marcar esta tarea como pendiente?',
+    mark_as_pending_title: 'Marcar como pendiente',
+    mark_pending: 'Marcar como pendiente',
+    photo_change_date: 'Cambiar fecha',
+    photo_crop_saved: 'Foto actualizada',
+    saved_removed: 'Tarea quitada de guardadas',
+    saved_success: 'Tarea guardada',
+    save_error: 'No se pudo guardar la tarea',
   },
 
   complete: {
@@ -565,6 +577,7 @@ const es = {
     save_task: 'Guardar tarea',
     unsave_task: 'Quitar de guardados',
     copy_error: 'No se pudo añadir. Inténtalo de nuevo.',
+    copy_success: '¡Tarea añadida a tu lista!',
   },
 
   my_list: {
@@ -749,6 +762,7 @@ const es = {
     section_visibility_private_albums: 'PRIVADOS',
     bulk_tasks_deleted_toast: 'Tareas eliminadas',
     drag_to_reorder: 'Arrastrar para reordenar',
+    customize_visible_elements: 'Elementos visibles',
   },
 
   daily: {
@@ -969,6 +983,11 @@ const es = {
     new_task_btn: 'Nueva tarea',
     delete_task: 'Eliminar tarea',
     overdue_pick_other_date: 'Elegir otra fecha',
+    hide: 'Ocultar',
+    show: 'Mostrar',
+    view_compact: 'Vista compacta',
+    view_detailed: 'Vista detallada',
+    view_grouped: 'Agrupar por etiquetas',
   },
 
   calendar: {
@@ -1001,6 +1020,9 @@ const es = {
     priority_label_high: 'Alta',
     priority_label_urgent: 'Urgente',
     tomorrow: 'Mañana',
+    next_year: 'Año siguiente',
+    prev_year: 'Año anterior',
+    select_month_year: 'Seleccionar mes y año',
   },
 
   social: {
@@ -1507,6 +1529,7 @@ const es = {
     likes_count_single: '1 me gusta',
     view_likes: 'Ver me gusta',
     close: 'Cerrar me gusta',
+    empty_comment_subtitle: 'Sé el primero en darle me gusta a este comentario.',
   },
 
   errors: {
@@ -2408,6 +2431,7 @@ const es = {
     next: 'Siguiente',
     done: 'Listo',
     reset: 'Restablecer',
+    title: 'Recortar foto',
   },
 
   notification_subscribers: {

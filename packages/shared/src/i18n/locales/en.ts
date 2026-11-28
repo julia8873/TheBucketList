@@ -102,6 +102,8 @@ const en = {
     preset_colors: 'Suggested presets',
     apply: 'Apply color',
     tomorrow: 'Tomorrow',
+    error_generic: 'Could not save the order.',
+    you: 'You',
   },
 
   auth: {
@@ -458,6 +460,16 @@ const en = {
     copy_success: 'Task copied to your list.',
     copy_error: 'Could not copy task',
     photo_downloading: 'Downloading...',
+    add_date_action: '+ Add date',
+    complete_with_date: '+ With date',
+    mark_as_pending_msg: 'Do you want to mark this task as pending again?',
+    mark_as_pending_title: 'Mark as pending',
+    mark_pending: 'Mark as pending',
+    photo_change_date: 'Change date',
+    photo_crop_saved: 'Photo updated',
+    saved_removed: 'Task removed from saved',
+    saved_success: 'Task saved',
+    save_error: 'Could not save the task',
   },
 
   complete: {
@@ -565,6 +577,7 @@ const en = {
     save_task: 'Save task',
     unsave_task: 'Remove from saved',
     copy_error: 'Could not add. Try again.',
+    copy_success: 'Task added to your list!',
   },
 
   my_list: {
@@ -749,6 +762,7 @@ const en = {
     section_visibility_private_albums: 'PRIVATE',
     bulk_tasks_deleted_toast: 'Tasks deleted',
     drag_to_reorder: 'Drag to reorder',
+    customize_visible_elements: 'Visible elements',
   },
 
   daily: {
@@ -969,6 +983,11 @@ const en = {
     new_task_btn: 'New task',
     delete_task: 'Delete task',
     overdue_pick_other_date: 'Pick another date',
+    hide: 'Hide',
+    show: 'Show',
+    view_compact: 'Compact view',
+    view_detailed: 'Detailed view',
+    view_grouped: 'Group by tags',
   },
 
   calendar: {
@@ -1001,6 +1020,9 @@ const en = {
     priority_label_high: 'High',
     priority_label_urgent: 'Urgent',
     tomorrow: 'Tomorrow',
+    next_year: 'Next year',
+    prev_year: 'Previous year',
+    select_month_year: 'Select month and year',
   },
 
   social: {
@@ -1507,6 +1529,7 @@ const en = {
     likes_count_single: '1 like',
     view_likes: 'View likes',
     close: 'Close likes',
+    empty_comment_subtitle: 'Be the first to like this comment.',
   },
 
   errors: {
@@ -2408,6 +2431,7 @@ const en = {
     next: 'Next',
     done: 'Done',
     reset: 'Reset',
+    title: 'Crop photo',
   },
 
   notification_subscribers: {
