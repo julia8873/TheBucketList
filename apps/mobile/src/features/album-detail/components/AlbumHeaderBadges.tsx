@@ -123,12 +123,27 @@ export function AlbumHeaderBadges({
         {/* Visibilidad (a la izquierda de prioridad) */}
         {(() => {
           const visStyle = getVisibilityStyle(album.visibility, theme.dark);
+          // En modo claro el fondo tintado de getVisibilityStyle es semitransparente:
+          // sobre la foto de portada deja transparentar la imagen. Usamos fondo sólido.
+          const solidLightBg: Record<string, string> = {
+            public: '#DBEAFE',
+            followers: '#F3E8FF',
+            private: '#FEE2E2',
+          };
+          const solidLightBorder: Record<string, string> = {
+            public: '#93C5FD',
+            followers: '#D8B4FE',
+            private: '#FCA5A5',
+          };
+          const visKey = album.visibility || 'public';
+          const visBg = isLight ? (solidLightBg[visKey] ?? solidLightBg.public) : visStyle.bg;
+          const visBorder = isLight ? (solidLightBorder[visKey] ?? solidLightBorder.public) : visStyle.border;
           return (
             <Pressable
               style={[
                 styles.chip,
                 canEdit && styles.chipPressable,
-                { borderColor: visStyle.border, backgroundColor: visStyle.bg },
+                { borderColor: visBorder, backgroundColor: visBg },
               ]}
               onPress={onOpenVisibility}
             >
