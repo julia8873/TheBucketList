@@ -108,7 +108,7 @@ export function BulkAlbumActionBar({
     if (!friend) return;
     const okShare = await askBulk(
       t('bulk_album_actions.confirm_share_title'),
-      `Se invitará a ${friend.display_name || friend.username} a colaborar en ${plural}.`,
+      t('bulk_album_actions.confirm_invite_msg', { name: friend.display_name || friend.username, plural }),
       t('bulk_album_actions.action_share'),
     );
     if (!okShare) return;
@@ -342,7 +342,7 @@ export function BulkAlbumActionBar({
           setShowMoreMenuModal(false);
           const okFav = await askBulk(
             t('bulk_album_actions.add_favorites'),
-            `Se marcarán como favoritos ${plural}.`,
+            t('bulk_album_actions.confirm_favorite_msg', { plural }),
             t('common.add'),
           );
           if (!okFav) return;
@@ -388,7 +388,7 @@ export function BulkAlbumActionBar({
           setShowPriorityModal(false);
           const okPrio = await askBulk(
             t('bulk_album_actions.change_priority'),
-            `Se cambiará la prioridad de ${plural}.`,
+            t('bulk_album_actions.confirm_priority_msg', { plural }),
             t('common.save'),
           );
           if (!okPrio) return;
@@ -415,7 +415,7 @@ export function BulkAlbumActionBar({
           setShowVisibilityModal(false);
           const okVis = await askBulk(
             t('bulk_album_actions.change_visibility'),
-            `Se cambiará la visibilidad de ${plural}.`,
+            t('bulk_album_actions.confirm_visibility_msg', { plural }),
             t('common.save'),
           );
           if (!okVis) return;

@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { gold } from '@bucketlist/ui/src/tokens/colors';
-import { confirm, toast } from '@bucketlist/ui';
+import { confirm, toast, useTheme } from '@bucketlist/ui';
 import {
   FolderInput,
   Tag as TagIcon,
@@ -75,6 +75,9 @@ export function BulkTaskActionBar({
   const [showVisibilityModal, setShowVisibilityModal] = useState(false);
 
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+
+  const { theme } = useTheme();
+  const isDark = theme.dark;
 
   if (count === 0) return null;
 
@@ -304,8 +307,15 @@ export function BulkTaskActionBar({
           </Pressable>
 
           <Pressable style={styles.actionBtn} onPress={handleCompleteAll}>
-            <View style={[styles.actionIconBox, { backgroundColor: '#13281A', borderColor: '#1F472B' }]}>
-              <CheckCircle2 size={18} color="#34C759" />
+            <View
+              style={[
+                styles.actionIconBox,
+                isDark
+                  ? { backgroundColor: '#13281A', borderColor: '#1F472B' }
+                  : { backgroundColor: '#EAF7EE', borderColor: '#A3E3B6' },
+              ]}
+            >
+              <CheckCircle2 size={18} color={isDark ? '#34C759' : '#15803D'} />
             </View>
             <Text style={styles.actionLabel}>{t('bulk_actions.action_complete')}</Text>
           </Pressable>
@@ -365,7 +375,7 @@ export function BulkTaskActionBar({
           setShowMoreMenuModal(false);
           const okFav = await askBulk(
             t('bulk_actions.add_favorites'),
-            `Se marcarán como favoritas ${plural}.`,
+            t('bulk_actions.confirm_favorite_msg', { plural }),
             t('common.add'),
           );
           if (!okFav) return;
@@ -409,7 +419,7 @@ export function BulkTaskActionBar({
           setShowPriorityModal(false);
           const okPrio = await askBulk(
             t('bulk_actions.change_priority'),
-            `Se cambiará la prioridad de ${plural}.`,
+            t('bulk_actions.confirm_priority_msg', { plural }),
             t('common.save'),
           );
           if (!okPrio) return;
@@ -436,7 +446,7 @@ export function BulkTaskActionBar({
           setShowVisibilityModal(false);
           const okVis = await askBulk(
             t('bulk_actions.change_visibility'),
-            `Se cambiará la visibilidad de ${plural}.`,
+            t('bulk_actions.confirm_visibility_msg', { plural }),
             t('common.save'),
           );
           if (!okVis) return;

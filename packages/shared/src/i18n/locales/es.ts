@@ -2007,6 +2007,9 @@ const es = {
     toast_reopened: 'Se han marcado {{count}} tareas como pendientes.',
     toast_priority_updated: 'Prioridad actualizada',
     toast_visibility_updated: 'Visibilidad actualizada',
+    confirm_visibility_msg: 'Se cambiará la visibilidad de {{plural}}.',
+    confirm_priority_msg: 'Se cambiará la prioridad de {{plural}}.',
+    confirm_favorite_msg: 'Se marcarán como favoritas {{plural}}.',
   },
 
   bulk_album_actions: {
@@ -2080,6 +2083,10 @@ const es = {
     toast_favorites_added: 'Añadidos {{count}} álbumes a tus favoritos.',
     toast_priority_updated: 'Prioridad actualizada para los álbumes',
     toast_visibility_updated: 'Visibilidad actualizada para los álbumes',
+    confirm_visibility_msg: 'Se cambiará la visibilidad de {{plural}}.',
+    confirm_priority_msg: 'Se cambiará la prioridad de {{plural}}.',
+    confirm_favorite_msg: 'Se marcarán como favoritos {{plural}}.',
+    confirm_invite_msg: 'Se invitará a {{name}} a colaborar en {{plural}}.',
   },
 
   collections: {
