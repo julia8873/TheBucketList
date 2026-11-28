@@ -453,15 +453,10 @@ export function useBucketDetailState() {
     void queryClient.invalidateQueries({ queryKey: ['buckets'] });
   };
 
+  // La visibilidad de cada foto ya la aplica RLS en Supabase (política
+  // "Photos are viewable by those who can view the bucket"). No se vuelve a
+  // filtrar aquí con otra regla: así el listado y el contador coinciden siempre.
   let photos: any[] = [...(bucket?.bucket_photos || [])];
-  if (!canEdit) {
-    photos = photos.filter((p: any) => {
-      const vis = p.visibility || 'public';
-      if (vis === 'public') return true;
-      if (vis === 'followers') return isFollower;
-      return false;
-    });
-  }
   if (photoSearchQuery.trim()) {
     const q = photoSearchQuery.toLowerCase();
     photos = photos.filter((p: any) => p.title?.toLowerCase().includes(q));

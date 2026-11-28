@@ -53,7 +53,7 @@ export function usePublicProfileData({
         *,
         category:categories(slug, name_es, name_en),
         item_subtasks(done),
-        bucket_photos(id, storage_path, thumb_path, created_at)
+        bucket_photos(id, storage_path, thumb_path, created_at, visibility)
       `;
 
       let ownQuery = supabase

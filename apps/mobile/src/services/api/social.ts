@@ -368,7 +368,7 @@ export const socialApi = {
         *,
         actor:profiles!buckets_user_id_fkey(id, username, display_name, avatar_url),
         category:categories(slug),
-        bucket_photos(id, thumb_path, storage_path, created_at),
+        bucket_photos(id, thumb_path, storage_path, created_at, visibility),
         reactions(emoji, user_id),
         comments:comments(count)
       `)
@@ -682,7 +682,7 @@ export const socialApi = {
           *,
           actor:profiles!buckets_user_id_fkey(id, username, display_name, avatar_url),
           category:categories(slug),
-          bucket_photos(id, thumb_path, storage_path, created_at),
+          bucket_photos(id, thumb_path, storage_path, created_at, visibility),
           reactions(emoji, user_id),
           comments:comments(count)
         `)

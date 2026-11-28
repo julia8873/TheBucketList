@@ -59,7 +59,7 @@ export function useMapTasks({
             completed_at,
             user:profiles!buckets_user_id_fkey(id, username, display_name, avatar_url),
             category:categories(slug, name_es, name_en),
-            bucket_photos(id, thumb_path, storage_path, created_at)
+            bucket_photos(id, thumb_path, storage_path, created_at, visibility)
           `)
           .not('location_lat', 'is', null)
           .not('location_lng', 'is', null),
