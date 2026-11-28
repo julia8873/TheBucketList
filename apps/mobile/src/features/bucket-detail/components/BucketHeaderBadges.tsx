@@ -135,12 +135,26 @@ export function BucketHeaderBadges({
         {/* Visibility */}
         {(() => {
           const visStyle = getVisibilityStyle(bucket.visibility, isDark);
+          // En modo claro el fondo tintado de getVisibilityStyle es semitransparente:
+          // sobre la foto de portada deja transparentar la imagen y el texto pierde
+          // contraste. Usamos un fondo sólido equivalente para que el badge se lea bien.
+          const solidLightBg: Record<string, string> = {
+            public: '#DBEAFE',
+            followers: '#F3E8FF',
+            private: '#FEE2E2',
+          };
+          const visBg = isDark
+            ? visStyle.bg
+            : solidLightBg[bucket.visibility || 'public'] ?? solidLightBg.public;
+          const visBorder = isDark
+            ? visStyle.border
+            : (({ public: '#93C5FD', followers: '#D8B4FE', private: '#FCA5A5' } as Record<string, string>)[bucket.visibility || 'public'] ?? '#93C5FD');
           return (
             <Pressable
               style={[
                 styles.badge,
                 badgeShadow,
-                { backgroundColor: visStyle.bg, borderColor: visStyle.border },
+                { backgroundColor: visBg, borderColor: visBorder },
               ]}
               onPress={() => canEdit && onOpenVisibilitySheet()}
             >
