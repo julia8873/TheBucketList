@@ -313,6 +313,7 @@ export default function BucketDetailScreen() {
               style={[styles.description, { color: theme.colors.foregroundMuted, padding: 0 }]}
               defaultValue={bucket.description || ''}
               onChangeText={state.handleDescriptionChange}
+              onBlur={state.flushDescriptionChange}
               placeholder={t('bucket.add_description_placeholder')}
               placeholderTextColor={theme.colors.foregroundMuted}
               multiline

@@ -1,7 +1,7 @@
 import { Alert } from '@bucketlist/ui';
 import { useState, useRef, useEffect } from 'react';
 import type { View, ScrollView} from 'react-native';
-import { Platform, Dimensions, Keyboard, Animated, Image as RNImage } from 'react-native';
+import { Platform, Dimensions, Keyboard, Animated, Image as RNImage, AppState } from 'react-native';
 import { shareLink } from '@/utils/shareUtils';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -470,6 +470,17 @@ export function useAlbumDetailState() {
     if (descTimeout.current) clearTimeout(descTimeout.current);
     descTimeout.current = setTimeout(flushDescriptionChange, 1500);
   };
+
+  // Si la app pasa a segundo plano con cambios pendientes, se guardan antes de que el sistema la cierre.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        void flushTitleChange();
+        void flushDescriptionChange();
+      }
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     return () => {

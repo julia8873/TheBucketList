@@ -1,7 +1,7 @@
 import { Alert } from '@bucketlist/ui';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import type { View } from 'react-native';
-import { Share, Dimensions, Animated, Platform } from 'react-native';
+import { Share, Dimensions, Animated, Platform, AppState } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
@@ -1937,20 +1937,12 @@ export function useBucketDetailState() {
     }
   };
 
+  // Solo se guarda la referencia en cada tecla: el cache y la red se actualizan al terminar
+  // (blur, pausa de 1,5 s o salida de la app), para no re-renderizar listas por cada pulsación.
   const handleTitleChange = (newTitle: string) => {
     pendingTitle.current = newTitle;
-    const trimmed = newTitle.trim();
-    if (trimmed) {
-      queryClient.setQueryData(['bucketDetail', id], (oldData: any) =>
-        oldData ? { ...oldData, title: trimmed } : oldData
-      );
-      patchTasks(queryClient, [id], {
-        bucket: { title: trimmed },
-        task: { title: trimmed },
-      });
-    }
     if (titleTimeout.current) clearTimeout(titleTimeout.current);
-    titleTimeout.current = setTimeout(flushTitleChange, 600);
+    titleTimeout.current = setTimeout(flushTitleChange, 1500);
   };
 
   const flushDescriptionChange = async () => {
@@ -1981,17 +1973,20 @@ export function useBucketDetailState() {
 
   const handleDescriptionChange = (newDesc: string) => {
     pendingDesc.current = newDesc;
-    const trimmed = newDesc.trim();
-    queryClient.setQueryData(['bucketDetail', id], (oldData: any) =>
-      oldData ? { ...oldData, description: trimmed } : oldData
-    );
-    patchTasks(queryClient, [id], {
-      bucket: { description: trimmed },
-      task: { description: trimmed },
-    });
     if (descTimeout.current) clearTimeout(descTimeout.current);
-    descTimeout.current = setTimeout(flushDescriptionChange, 600);
+    descTimeout.current = setTimeout(flushDescriptionChange, 1500);
   };
+
+  // Si la app pasa a segundo plano con cambios pendientes, se guardan antes de que el sistema la cierre.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        void flushTitleChange();
+        void flushDescriptionChange();
+      }
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     return () => {
