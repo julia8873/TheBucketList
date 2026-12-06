@@ -553,15 +553,7 @@ export function BucketPhotoViewer({
     }
   };
 
-  return (
-    <Modal
-      visible={viewingPhotoIndex !== null}
-      transparent={true}
-      animationType="fade"
-      presentationStyle="overFullScreen"
-      statusBarTranslucent={true}
-      onRequestClose={() => (titleEditorVisible ? setTitleEditorVisible(false) : handleClose())}
-    >
+  const viewerTree = (
       <GestureHandlerRootView style={styles.photoViewerBackdrop}>
         {/* Carousel de fotos */}
         {viewingPhotoIndex !== null && (
@@ -1054,11 +1046,38 @@ export function BucketPhotoViewer({
           />
         )}
       </GestureHandlerRootView>
+  );
+
+  // En la web el visor se dibuja dentro del recuadro de la app (la columna centrada),
+  // en lugar de a pantalla completa como un Modal.
+  if (Platform.OS === 'web') {
+    if (viewingPhotoIndex === null) return null;
+    return <View style={styles.webViewerLayer}>{viewerTree}</View>;
+  }
+
+  return (
+    <Modal
+      visible={viewingPhotoIndex !== null}
+      transparent={true}
+      animationType="fade"
+      presentationStyle="overFullScreen"
+      statusBarTranslucent={true}
+      onRequestClose={() => (titleEditorVisible ? setTitleEditorVisible(false) : handleClose())}
+    >
+      {viewerTree}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  webViewerLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 1000,
+  },
   photoViewerBackdrop: {
     flex: 1,
     backgroundColor: '#000',

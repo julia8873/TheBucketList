@@ -187,9 +187,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider override={override} onOverrideChange={setOverride}>
             <ToastProvider>
-              <ConfirmProvider>
-                <RootNavigator />
-              </ConfirmProvider>
+              <RootNavigator />
             </ToastProvider>
           </ThemeProvider>
         </QueryClientProvider>
@@ -393,15 +391,18 @@ function RootNavigator() {
     <View style={[webLayoutStyles.outerContainer, { backgroundColor: theme.dark ? '#0B0D12' : '#F1F3F5' }]}>
       <View style={[webLayoutStyles.innerContainer, { backgroundColor: theme.colors.background }]}>
         <StatusBar style={theme.dark ? 'light' : 'dark'} />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}>
-          <Stack.Screen name="index" options={{ title: "TheBucketList" }} />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(onboarding)" />
-          <Stack.Screen name="(modals)" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="map" options={{ animation: 'fade' }} />
-          <Stack.Screen name="design-system" />
-        </Stack>
+        {/* Dentro de la columna: en la web los diálogos de confirmación se quedan en el recuadro */}
+        <ConfirmProvider>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}>
+            <Stack.Screen name="index" options={{ title: "TheBucketList" }} />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(onboarding)" />
+            <Stack.Screen name="(modals)" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="map" options={{ animation: 'fade' }} />
+            <Stack.Screen name="design-system" />
+          </Stack>
+        </ConfirmProvider>
       </View>
     </View>
   );

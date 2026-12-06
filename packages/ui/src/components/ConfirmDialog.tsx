@@ -648,7 +648,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       onConfirm={handleConfirm}
       onCancel={handleCancel}
       onAction={handleAction}
-      inline={USE_INLINE_LAYER && Platform.OS === 'android'}
+      inline={Platform.OS === 'web' || (USE_INLINE_LAYER && Platform.OS === 'android')}
     />
   ) : null;
 
