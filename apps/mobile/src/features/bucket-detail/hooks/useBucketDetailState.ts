@@ -592,7 +592,7 @@ export function useBucketDetailState() {
     if (error) {
       Alert.alert(t('common.error'), error.message);
     } else if ((data?.length ?? 0) < photoCount) {
-      // La RLS solo deja editar las fotos que cada persona subió: las de colaboradores no cambian.
+      // Por si la RLS rechaza alguna foto (p. ej. si cambian los permisos a mitad de edición).
       Alert.alert(t('common.error'), t('bucket_detail.photos_visibility_partial'));
     }
     void queryClient.invalidateQueries({ queryKey: ['bucketDetail', id] });

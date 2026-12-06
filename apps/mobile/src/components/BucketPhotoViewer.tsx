@@ -12,6 +12,7 @@ import {
   useWindowDimensions,
   Image,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -341,6 +342,18 @@ export function BucketPhotoViewer({
 
   const currentPhoto = viewingPhotoIndex !== null && photos ? photos[viewingPhotoIndex] : null;
 
+  const [titleEditorVisible, setTitleEditorVisible] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const canEditTitle = !!isOwner && !!onUpdateTitle;
+  const openTitleEditor = () => {
+    setTitleDraft(currentPhoto?.title ?? '');
+    setTitleEditorVisible(true);
+  };
+  const saveTitle = (value: string) => {
+    if (currentPhoto && onUpdateTitle) onUpdateTitle(currentPhoto.id, value.trim());
+    setTitleEditorVisible(false);
+  };
+
   const handleClose = useCallback(() => {
     setIsAnyPhotoZoomed(false);
     setVisibilityPickerVisible(false);
@@ -514,7 +527,7 @@ export function BucketPhotoViewer({
       animationType="fade"
       presentationStyle="overFullScreen"
       statusBarTranslucent={true}
-      onRequestClose={handleClose}
+      onRequestClose={() => (titleEditorVisible ? setTitleEditorVisible(false) : handleClose())}
     >
       <GestureHandlerRootView style={styles.photoViewerBackdrop}>
         {/* Carousel de fotos */}
@@ -605,12 +618,34 @@ export function BucketPhotoViewer({
                     </Text>
                   </View>
                 )}
-                {!!currentPhoto.title && (
-                  <View style={styles.photoTitleBadge}>
-                    <Text style={styles.photoTitleBadgeText} numberOfLines={1}>
-                      {currentPhoto.title}
+                {canEditTitle ? (
+                  <Pressable
+                    style={currentPhoto.title ? styles.photoTitleBadge : styles.photoTitleAddPill}
+                    onPress={openTitleEditor}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('bucket.photo_title_editor_title')}
+                  >
+                    <Pencil
+                      size={11}
+                      color={currentPhoto.title ? 'rgba(255, 255, 255, 0.7)' : 'rgba(255, 255, 255, 0.6)'}
+                      strokeWidth={2.2}
+                    />
+                    <Text
+                      style={currentPhoto.title ? styles.photoTitleBadgeText : styles.photoTitleAddText}
+                      numberOfLines={1}
+                    >
+                      {currentPhoto.title || t('bucket.photo_add_title')}
                     </Text>
-                  </View>
+                  </Pressable>
+                ) : (
+                  !!currentPhoto.title && (
+                    <View style={styles.photoTitleBadge}>
+                      <Text style={styles.photoTitleBadgeText} numberOfLines={1}>
+                        {currentPhoto.title}
+                      </Text>
+                    </View>
+                  )
                 )}
               </View>
 
@@ -698,6 +733,50 @@ export function BucketPhotoViewer({
                 })}
               </View>
             </View>
+          </View>
+        )}
+
+        {/* Editor de título de la foto (mismo panel inferior que la visibilidad) */}
+        {titleEditorVisible && currentPhoto && (
+          <View style={[StyleSheet.absoluteFillObject, styles.dateModalBackdrop, { zIndex: 9999 }]}>
+            <Pressable style={StyleSheet.absoluteFillObject} onPress={() => setTitleEditorVisible(false)} />
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+              <View style={styles.visibilityModalContent}>
+                <View style={styles.dateModalHeader}>
+                  <Typography variant="bodySemibold" color="#FFF">
+                    {t('bucket.photo_title_editor_title')}
+                  </Typography>
+                  <Pressable onPress={() => setTitleEditorVisible(false)} hitSlop={10}>
+                    <X size={20} color="#8E8E93" />
+                  </Pressable>
+                </View>
+
+                <TextInput
+                  value={titleDraft}
+                  onChangeText={setTitleDraft}
+                  placeholder={t('bucket.photo_title_placeholder')}
+                  placeholderTextColor="rgba(255, 255, 255, 0.35)"
+                  style={styles.titleInput}
+                  maxLength={80}
+                  autoFocus
+                  returnKeyType="done"
+                  onSubmitEditing={() => saveTitle(titleDraft)}
+                  selectionColor={gold[400]}
+                />
+                <Text style={styles.titleCounter}>{titleDraft.length}/80</Text>
+
+                <View style={styles.titleEditorFooter}>
+                  {!!currentPhoto.title && (
+                    <Pressable style={styles.titleRemoveBtn} onPress={() => saveTitle('')} hitSlop={6}>
+                      <Text style={styles.titleRemoveText}>{t('bucket.photo_title_remove')}</Text>
+                    </Pressable>
+                  )}
+                  <Pressable style={styles.titleSaveBtn} onPress={() => saveTitle(titleDraft)} hitSlop={6}>
+                    <Text style={styles.titleSaveText}>{t('common.save')}</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </KeyboardAvoidingView>
           </View>
         )}
 
@@ -996,6 +1075,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   photoTitleBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
@@ -1005,9 +1087,77 @@ const styles = StyleSheet.create({
     maxWidth: '70%',
   },
   photoTitleBadgeText: {
+    flexShrink: 1,
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.9)',
+  },
+  photoTitleAddPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderStyle: 'dashed',
+  },
+  photoTitleAddText: {
+    flexShrink: 1,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.6)',
+  },
+  titleInput: {
+    marginTop: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: fontFamily.regular,
+  },
+  titleCounter: {
+    alignSelf: 'flex-end',
+    marginTop: 6,
+    color: '#8E8E93',
+    fontSize: 11,
+    fontFamily: fontFamily.regular,
+  },
+  titleEditorFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 12,
+    marginTop: 14,
+  },
+  titleRemoveBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginRight: 'auto',
+  },
+  titleRemoveText: {
+    color: '#F87171',
+    fontSize: 14,
+    fontFamily: fontFamily.semibold,
+  },
+  titleSaveBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: 'rgba(212, 175, 55, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.45)',
+  },
+  titleSaveText: {
+    color: '#E0C55A',
+    fontSize: 14,
+    fontFamily: fontFamily.semibold,
   },
   closeBtn: {
     width: 36,
