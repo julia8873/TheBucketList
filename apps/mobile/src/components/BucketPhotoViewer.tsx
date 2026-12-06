@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -354,6 +354,39 @@ export function BucketPhotoViewer({
     setTitleEditorVisible(false);
   };
 
+  // Único punto de navegación entre fotos: lo usan las flechas de la interfaz y las del teclado.
+  // Actualiza el índice (y con él el título, la fecha y la visibilidad) sin depender de que el
+  // scroll dispare onMomentumScrollEnd, que no siempre ocurre con las teclas en la web.
+  const goToPhoto = useCallback(
+    (index: number) => {
+      if (index < 0 || index >= photos.length) return;
+      flatListRef.current?.scrollToIndex({ index, animated: true });
+      setVisibilityPickerVisible(false);
+      setViewingPhotoIndex(index);
+    },
+    [photos.length, setViewingPhotoIndex],
+  );
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (viewingPhotoIndex === null || photos.length < 2) return;
+    if (titleEditorVisible || visibilityPickerVisible || datePickerState || cropTarget) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToPhoto(viewingPhotoIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToPhoto(viewingPhotoIndex + 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [viewingPhotoIndex, photos.length, titleEditorVisible, visibilityPickerVisible, datePickerState, cropTarget, goToPhoto]);
+
   const handleClose = useCallback(() => {
     setIsAnyPhotoZoomed(false);
     setVisibilityPickerVisible(false);
@@ -576,11 +609,7 @@ export function BucketPhotoViewer({
             {viewingPhotoIndex !== null && viewingPhotoIndex > 0 && (
               <Pressable
                 style={styles.arrowLeft}
-                onPress={() => {
-                  const prev = viewingPhotoIndex - 1;
-                  flatListRef.current?.scrollToIndex({ index: prev, animated: true });
-                  setViewingPhotoIndex(prev);
-                }}
+                onPress={() => goToPhoto(viewingPhotoIndex - 1)}
                 accessibilityRole="button"
                 accessibilityLabel={t('bucket.photo_prev')}
                 hitSlop={12}
@@ -591,11 +620,7 @@ export function BucketPhotoViewer({
             {viewingPhotoIndex !== null && viewingPhotoIndex < photos.length - 1 && (
               <Pressable
                 style={styles.arrowRight}
-                onPress={() => {
-                  const next = viewingPhotoIndex + 1;
-                  flatListRef.current?.scrollToIndex({ index: next, animated: true });
-                  setViewingPhotoIndex(next);
-                }}
+                onPress={() => goToPhoto(viewingPhotoIndex + 1)}
                 accessibilityRole="button"
                 accessibilityLabel={t('bucket.photo_next')}
                 hitSlop={12}
