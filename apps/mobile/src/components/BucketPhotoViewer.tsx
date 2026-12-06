@@ -324,6 +324,8 @@ export function BucketPhotoViewer({
   const { t, i18n } = useTranslation();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const flatListRef = useRef<FlatList>(null);
+  // Mientras se anima un scroll programático (flechas, teclado) no se recalcula el índice con cada posición intermedia.
+  const programmaticScrollUntil = useRef(0);
   const [isAnyPhotoZoomed, setIsAnyPhotoZoomed] = useState(false);
   const [visibilityPickerVisible, setVisibilityPickerVisible] = useState(false);
   const [datePickerState, setDatePickerState] = useState<{
@@ -360,6 +362,7 @@ export function BucketPhotoViewer({
   const goToPhoto = useCallback(
     (index: number) => {
       if (index < 0 || index >= photos.length) return;
+      programmaticScrollUntil.current = Date.now() + 700;
       flatListRef.current?.scrollToIndex({ index, animated: true });
       setVisibilityPickerVisible(false);
       setViewingPhotoIndex(index);
@@ -576,7 +579,19 @@ export function BucketPhotoViewer({
                 flatListRef.current?.scrollToIndex({ index: info.index, animated: false });
               }, 60);
             }}
+            scrollEventThrottle={16}
+            onScroll={(e) => {
+              // En la web el deslizamiento con trackpad no siempre dispara onMomentumScrollEnd:
+              // el índice se recalcula también aquí, al cambiar la posición del scroll.
+              if (Date.now() < programmaticScrollUntil.current) return;
+              const newIndex = Math.round(e.nativeEvent.contentOffset.x / windowWidth);
+              if (newIndex >= 0 && newIndex < photos.length && newIndex !== viewingPhotoIndex) {
+                setVisibilityPickerVisible(false);
+                setViewingPhotoIndex(newIndex);
+              }
+            }}
             onMomentumScrollEnd={(e) => {
+              if (Date.now() < programmaticScrollUntil.current) return;
               const newIndex = Math.round(e.nativeEvent.contentOffset.x / windowWidth);
               if (newIndex >= 0 && newIndex < photos.length) {
                 setVisibilityPickerVisible(false);
