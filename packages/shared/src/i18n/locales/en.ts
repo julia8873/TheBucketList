@@ -2749,6 +2749,12 @@ const en = {
     delete_step_error: 'Could not delete step',
     photo_limit_title: 'Photo limit',
     photo_limit_message: 'There is a maximum of 10 photos per task.',
+    photos_visibility_title: 'Apply to photos too?',
+    photos_visibility_msg_single: 'This task has 1 photo. Do you also want to apply the "{{visibility}}" visibility to it?',
+    photos_visibility_msg_plural: 'This task has {{count}} photos. Do you also want to apply the "{{visibility}}" visibility to them?',
+    photos_visibility_yes: 'Yes, apply to photos',
+    photos_visibility_no: 'Only the task',
+    photos_visibility_partial: 'Some photos uploaded by collaborators could not be changed',
   },
 
   album_detail: {

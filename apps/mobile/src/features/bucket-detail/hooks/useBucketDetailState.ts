@@ -563,7 +563,44 @@ export function useBucketDetailState() {
     closeSheet();
   };
 
+  /** Pregunta si la visibilidad elegida para la tarea también se aplica a sus fotos. */
+  const askApplyVisibilityToPhotos = (visibility: 'public' | 'followers' | 'private', photoCount: number) => {
+    const visibilityLabel = t(`bucket.visibility_${visibility}`);
+    return confirm.ask({
+      title: t('bucket_detail.photos_visibility_title'),
+      message:
+        photoCount === 1
+          ? t('bucket_detail.photos_visibility_msg_single', { visibility: visibilityLabel })
+          : t('bucket_detail.photos_visibility_msg_plural', { count: photoCount, visibility: visibilityLabel }),
+      confirmLabel: t('bucket_detail.photos_visibility_yes'),
+      cancelLabel: t('bucket_detail.photos_visibility_no'),
+    });
+  };
+
+  const applyVisibilityToPhotos = async (visibility: 'public' | 'followers' | 'private', photoCount: number) => {
+    queryClient.setQueryData(['bucketDetail', id], (oldData: any) =>
+      oldData
+        ? { ...oldData, bucket_photos: (oldData.bucket_photos || []).map((p: any) => ({ ...p, visibility })) }
+        : oldData
+    );
+    const { data, error } = await supabase
+      .from('bucket_photos')
+      .update({ visibility })
+      .eq('bucket_id', id)
+      .select('id');
+
+    if (error) {
+      Alert.alert(t('common.error'), error.message);
+    } else if ((data?.length ?? 0) < photoCount) {
+      // La RLS solo deja editar las fotos que cada persona subió: las de colaboradores no cambian.
+      Alert.alert(t('common.error'), t('bucket_detail.photos_visibility_partial'));
+    }
+    void queryClient.invalidateQueries({ queryKey: ['bucketDetail', id] });
+    void queryClient.invalidateQueries({ queryKey: ['buckets'] });
+  };
+
   const handleChangeVisibility = async (visibility: 'public' | 'followers' | 'private') => {
+    const photoCount = bucket?.bucket_photos?.length ?? 0;
     queryClient.setQueryData(['bucketDetail', id], (oldData: any) => oldData ? { ...oldData, visibility } : oldData);
     const { error } = await supabase
       .from('buckets')
@@ -577,7 +614,13 @@ export function useBucketDetailState() {
     }
 
     invalidateBucket();
-    closeSheet();
+    closeSheet(() => {
+      // El menú es un Modal: la pregunta se muestra cuando ya se ha cerrado.
+      if (photoCount === 0) return;
+      void askApplyVisibilityToPhotos(visibility, photoCount).then((applyToPhotos) => {
+        if (applyToPhotos) return applyVisibilityToPhotos(visibility, photoCount);
+      });
+    });
   };
 
   const handleChangeCategory = async (categoryId: string) => {

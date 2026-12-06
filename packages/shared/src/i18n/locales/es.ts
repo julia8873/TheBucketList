@@ -2749,6 +2749,12 @@ const es = {
     delete_step_error: 'No se pudo eliminar el paso',
     photo_limit_title: 'Límite de fotos',
     photo_limit_message: 'Solo hay un máximo de 10 fotos por tarea.',
+    photos_visibility_title: '¿Aplicar también a las fotos?',
+    photos_visibility_msg_single: 'Esta tarea tiene 1 foto. ¿Quieres aplicarle también la visibilidad «{{visibility}}»?',
+    photos_visibility_msg_plural: 'Esta tarea tiene {{count}} fotos. ¿Quieres aplicarles también la visibilidad «{{visibility}}»?',
+    photos_visibility_yes: 'Sí, aplicar a las fotos',
+    photos_visibility_no: 'Solo la tarea',
+    photos_visibility_partial: 'Algunas fotos subidas por colaboradores no se pudieron cambiar',
   },
 
   album_detail: {
