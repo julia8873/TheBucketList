@@ -48,6 +48,7 @@ import { TaskMentionList } from '@/components/TaskMentionList';
 import { CollaboratorPickerSheet } from '@/components/CollaboratorPickerSheet';
 import { NotificationSubscribersModal } from '@/components/NotificationSubscribersModal';
 import { TaskCommentsModal } from '@/components/TaskCommentsModal';
+import type { ReplyHandoff } from '@/components/comments/useCommentsController';
 import { ItemLikesModal } from '@/components/ItemLikesModal';
 import { ItemCommentsSection } from '@/components/ItemCommentsSection';
 import { ImageLinkModal } from '@/components/ImageLinkModal';
@@ -85,6 +86,7 @@ export default function BucketDetailScreen() {
   const state = useBucketDetailState();
   const [showCommentsModal, setShowCommentsModal] = useState(false);
   const [commentsAutoFocus, setCommentsAutoFocus] = useState(false);
+  const [commentsReply, setCommentsReply] = useState<ReplyHandoff | null>(null);
   const [showLikesModal, setShowLikesModal] = useState(false);
   const [showTagAssignSheet, setShowTagAssignSheet] = useState(false);
 
@@ -590,8 +592,9 @@ export default function BucketDetailScreen() {
             targetType="bucket"
             ownerId={bucket.user_id}
             title={bucket.title}
-            onOpenModal={(autoFocus) => {
+            onOpenModal={(autoFocus, reply) => {
               setCommentsAutoFocus(!!autoFocus);
+              setCommentsReply(reply ?? null);
               setShowCommentsModal(true);
             }}
           />
@@ -851,6 +854,7 @@ export default function BucketDetailScreen() {
         bucketTitle={bucket.title}
         bucketOwnerId={bucket.user_id}
         autoFocus={commentsAutoFocus}
+        initialReply={commentsReply}
       />
 
       <ItemLikesModal

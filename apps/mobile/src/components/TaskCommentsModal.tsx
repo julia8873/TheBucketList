@@ -16,7 +16,7 @@ import { useTranslation } from '@bucketlist/shared';
 import { ReportModal } from './ReportModal';
 import { ItemLikesModal } from './ItemLikesModal';
 import { CommentThreadView } from './comments/CommentRow';
-import { useCommentsController } from './comments/useCommentsController';
+import { useCommentsController, type ReplyHandoff } from './comments/useCommentsController';
 import { getCharCount, truncateChars } from '../utils/unicodeUtils';
 
 interface TaskCommentsModalProps {
@@ -30,6 +30,8 @@ interface TaskCommentsModalProps {
   bucketOwnerId?: string;
   albumOwnerId?: string;
   autoFocus?: boolean;
+  /** Respuesta iniciada desde la sección de comentarios de la tarea/álbum. */
+  initialReply?: ReplyHandoff | null;
 }
 
 export function TaskCommentsModal(props: TaskCommentsModalProps) {
@@ -48,6 +50,7 @@ function TaskCommentsModalContent({
   bucketOwnerId,
   albumOwnerId,
   autoFocus = false,
+  initialReply = null,
 }: TaskCommentsModalProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
@@ -66,6 +69,7 @@ function TaskCommentsModalContent({
     targetId: effectiveId,
     targetType: effectiveTargetType,
     ownerId: effectiveOwnerId,
+    initialReply,
     onReplyStart: () => setTimeout(() => inputRef.current?.focus(), 100),
   });
   const { user, profile, comments, isLoading, threads, text, setText, replyingTo } = ctrl;

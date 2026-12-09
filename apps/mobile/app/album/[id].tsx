@@ -43,6 +43,7 @@ import { TagAssignSheet } from '@/components/TagAssignSheet';
 import { PhotoCropModal } from '@/components/PhotoCropModal';
 import { hexToRgba } from '@/constants/tagPresets';
 import { TaskCommentsModal } from '@/components/TaskCommentsModal';
+import type { ReplyHandoff } from '@/components/comments/useCommentsController';
 import { ItemCommentsSection } from '@/components/ItemCommentsSection';
 import { ItemLikesModal } from '@/components/ItemLikesModal';
 import { useItemLikes } from '@/hooks/useSocial';
@@ -103,6 +104,7 @@ export default function AlbumDetailScreen() {
   const promoteMutation = usePromoteAlbumToCollection();
   const [showCommentsModal, setShowCommentsModal] = useState(false);
   const [commentsAutoFocus, setCommentsAutoFocus] = useState(false);
+  const [commentsReply, setCommentsReply] = useState<ReplyHandoff | null>(null);
   const [showLikesModal, setShowLikesModal] = useState(false);
   const { data: albumLikes = [] } = useItemLikes(state.id !== 'unassigned' ? state.id : undefined, 'album');
   const albumLikesCount = albumLikes.length;
@@ -1170,8 +1172,9 @@ export default function AlbumDetailScreen() {
               targetType="album"
               ownerId={album.ownerId}
               title={album.title}
-              onOpenModal={(autoFocus) => {
+              onOpenModal={(autoFocus, reply) => {
                 setCommentsAutoFocus(!!autoFocus);
+                setCommentsReply(reply ?? null);
                 setShowCommentsModal(true);
               }}
             />
@@ -1396,6 +1399,7 @@ export default function AlbumDetailScreen() {
           albumTitle={album.title}
           albumOwnerId={album.ownerId}
           autoFocus={commentsAutoFocus}
+          initialReply={commentsReply}
         />
       )}
 

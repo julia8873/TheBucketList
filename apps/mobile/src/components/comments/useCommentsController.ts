@@ -20,19 +20,32 @@ export interface ReplyingToState {
   username?: string | null;
 }
 
+/** Respuesta en curso que se pasa de la sección de comentarios a la hoja inferior. */
+export interface ReplyHandoff {
+  comment: any;
+  text: string;
+}
+
+function replyTargetOf(comment: any): ReplyingToState {
+  const author = comment.user;
+  return { id: comment.id, authorName: displayNameOf(author), username: author?.username };
+}
+
 interface Options {
   targetId: string;
   targetType: 'bucket' | 'album';
   ownerId?: string;
-  /** Se llama justo después de pulsar «Responder» (p. ej. para dar foco al campo de texto). */
-  onReplyStart?: () => void;
+  /** Respuesta ya iniciada en otro controlador (sección → hoja), para no perderla al abrir la hoja. */
+  initialReply?: ReplyHandoff | null;
+  /** Se llama justo después de pulsar «Responder» (p. ej. para dar foco o pasar la respuesta a la hoja). */
+  onReplyStart?: (handoff: ReplyHandoff) => void;
 }
 
 /**
  * Lógica compartida de los comentarios: la usan tanto la sección que aparece dentro de la tarea /
  * álbum como la hoja inferior con todos los comentarios, de modo que ambas se comportan igual.
  */
-export function useCommentsController({ targetId, targetType, ownerId, onReplyStart }: Options) {
+export function useCommentsController({ targetId, targetType, ownerId, initialReply, onReplyStart }: Options) {
   const { user } = useAuthStore();
   const { data: profile } = useCurrentUserProfile();
   const { data: comments = [], isLoading } = useComments(targetId, targetType);
@@ -42,8 +55,10 @@ export function useCommentsController({ targetId, targetType, ownerId, onReplySt
   const toggleCommentLike = useToggleCommentLike();
   const reportContent = useReportContent();
 
-  const [text, setText] = useState('');
-  const [replyingTo, setReplyingTo] = useState<ReplyingToState | null>(null);
+  const [text, setText] = useState(() => initialReply?.text ?? '');
+  const [replyingTo, setReplyingTo] = useState<ReplyingToState | null>(() =>
+    initialReply ? replyTargetOf(initialReply.comment) : null,
+  );
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
@@ -77,19 +92,20 @@ export function useCommentsController({ targetId, targetType, ownerId, onReplySt
     });
   }, []);
 
+  // Referencia al texto actual para poder pasarlo a la hoja sin recrear startReply en cada tecla
+  const textRef = useRef(text);
+  textRef.current = text;
+
   const startReply = useCallback(
     (comment: any) => {
-      const author = comment.user;
-      const name = displayNameOf(author);
-      const username = author?.username;
-      const mentionTag = username ? `@${username}` : `@${name}`;
+      const target = replyTargetOf(comment);
+      const mentionTag = target.username ? `@${target.username}` : `@${target.authorName}`;
+      const prev = textRef.current;
+      const nextText = prev.startsWith(mentionTag) ? prev : `${mentionTag} ${prev}`.trimStart();
 
-      setReplyingTo({ id: comment.id, authorName: name, username });
-      setText((prev) => {
-        if (prev.startsWith(mentionTag)) return prev;
-        return `${mentionTag} ${prev}`.trimStart();
-      });
-      onReplyStartRef.current?.();
+      setReplyingTo(target);
+      setText(nextText);
+      onReplyStartRef.current?.({ comment, text: nextText });
     },
     [],
   );

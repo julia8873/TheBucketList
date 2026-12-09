@@ -17,7 +17,7 @@ import { initialsOf } from '../utils/initials';
 import { ReportModal } from './ReportModal';
 import { ItemLikesModal } from './ItemLikesModal';
 import { CommentThreadView } from './comments/CommentRow';
-import { useCommentsController } from './comments/useCommentsController';
+import { useCommentsController, type ReplyHandoff } from './comments/useCommentsController';
 
 /** Cuántos hilos se muestran inline dentro de la tarea/álbum. */
 const INLINE_THREADS = 3;
@@ -28,7 +28,7 @@ interface ItemCommentsSectionProps {
   ownerId?: string;
   title?: string;
   /** Abre la hoja inferior con todos los comentarios. */
-  onOpenModal: (autoFocus?: boolean) => void;
+  onOpenModal: (autoFocus?: boolean, reply?: ReplyHandoff) => void;
 }
 
 /**
@@ -50,7 +50,12 @@ export function ItemCommentsSection({
     targetId,
     targetType,
     ownerId,
-    onReplyStart: () => onOpenModal(true),
+    onReplyStart: (handoff) => {
+      // La hoja tiene su propio estado: se le pasa el comentario y el texto, y aquí se limpia.
+      onOpenModal(true, handoff);
+      ctrl.cancelReply();
+      ctrl.setText('');
+    },
   });
   const { user, profile, comments, isLoading, threads, text, setText, replyingTo } = ctrl;
 
