@@ -43,6 +43,23 @@ export default function Root({ children }: PropsWithChildren) {
                 overscroll-behavior-y: none !important;
                 overscroll-behavior: none !important;
               }
+              /* Web: los modales y capas de react-native-web se montan en <body>, fuera de la app.
+                 Se fuerzan al mismo recuadro centrado que la app (620 px) para que no salgan de él. */
+              body > div:not(#root) {
+                position: fixed !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                left: 50% !important;
+                right: auto !important;
+                width: min(620px, 100vw) !important;
+                height: 100% !important;
+                transform: translateX(-50%);
+                z-index: 9000;
+                pointer-events: none;
+              }
+              body > div:not(#root) > * {
+                pointer-events: auto;
+              }
             `,
           }}
         />

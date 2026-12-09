@@ -247,7 +247,8 @@ export function ConfirmDialog({
         styles.backdrop,
         inline ? styles.inlineBackdrop : null,
         // TamaÃ±o mÃ­nimo garantizado: el diÃ¡logo siempre se centra en el Ã¡rea visible.
-        { minWidth: availableWidth, minHeight: availableHeight },
+        // En la web el área visible es la columna de la app (no la ventana): no se fuerza el tamaño de la ventana.
+        Platform.OS === 'web' ? null : { minWidth: availableWidth, minHeight: availableHeight },
         { paddingHorizontal: hPadding },
       ]}
     >
