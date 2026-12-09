@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import type { ScrollView } from 'react-native';
@@ -170,7 +171,7 @@ export function useAddTaskState(albumId?: string) {
 
   const handleBack = () => {
     if (router.canGoBack()) {
-      router.back();
+      goBackOrHome(router);
     } else {
       router.replace('/(tabs)/my-list');
     }

@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React from 'react';
 import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -158,7 +159,7 @@ export default function AdminReportsScreen() {
         </Text>
         <Pressable
           style={[styles.backBtnModal, { backgroundColor: c.surface, borderColor: c.border }]}
-          onPress={() => router.back()}
+          onPress={() => goBackOrHome(router)}
         >
           <Text style={[styles.backBtnText, { color: c.foreground }]}>{t('common.back')}</Text>
         </Pressable>
@@ -202,7 +203,7 @@ export default function AdminReportsScreen() {
       <View style={styles.header}>
         <Pressable
           style={[styles.backBtn, { backgroundColor: c.surface, borderColor: c.border }]}
-          onPress={() => router.back()}
+          onPress={() => goBackOrHome(router)}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}

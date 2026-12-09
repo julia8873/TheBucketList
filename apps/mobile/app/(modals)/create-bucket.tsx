@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, ScrollView, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, ActivityIndicator } from 'react-native';
@@ -237,7 +238,7 @@ export default function CreateBucketModal() {
             }
           }
           setIsUploadingCover(false);
-          router.back();
+          goBackOrHome(router);
         },
         onError: (error) => {
           setIsUploadingCover(false);
@@ -292,7 +293,7 @@ export default function CreateBucketModal() {
                 styles.backButton,
                 { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
               ]}
-              onPress={() => router.back()}
+              onPress={() => goBackOrHome(router)}
               accessibilityLabel={t('common.back', { defaultValue: 'Volver' })}
             >
               <ChevronLeft color={theme.colors.foreground} size={22} strokeWidth={2} />

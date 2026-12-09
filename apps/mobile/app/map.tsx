@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React, { useState, useRef } from 'react';
 import {
   View,
@@ -329,7 +330,7 @@ export default function MapScreen() {
         >
           <Pressable
             hitSlop={10}
-            onPress={() => router.back()}
+            onPress={() => goBackOrHome(router)}
             style={styles.backButton}
             accessibilityLabel={t('common.back')}
           >

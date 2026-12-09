@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React, { useState } from 'react';
 import { View, StyleSheet, Image, ActivityIndicator, Platform, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -157,7 +158,7 @@ export default function CompleteBucketModal() {
               void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             }
             setTimeout(() => {
-              router.back();
+              goBackOrHome(router);
             }, 2000);
           },
           onError: (err) => {
@@ -191,7 +192,7 @@ export default function CompleteBucketModal() {
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View style={styles.header}>
         <Typography variant="h3">Complete Goal</Typography>
-        <Button variant="ghost" onPress={() => router.back()}>Cancel</Button>
+        <Button variant="ghost" onPress={() => goBackOrHome(router)}>Cancel</Button>
       </View>
 
       <ScrollView

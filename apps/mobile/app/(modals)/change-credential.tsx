@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React, { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -54,7 +55,7 @@ export default function ChangeCredentialScreen() {
       }
 
       setLoading(false);
-      router.back();
+      goBackOrHome(router);
       return;
     }
 
@@ -80,7 +81,7 @@ export default function ChangeCredentialScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}>
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => goBackOrHome(router)}
             accessibilityRole="button"
             accessibilityLabel={t('common.back', { defaultValue: 'Volver' })}
             style={[styles.back, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
@@ -135,7 +136,7 @@ export default function ChangeCredentialScreen() {
 
         <View style={styles.footer}>
           <Pressable
-            onPress={done ? () => router.back() : () => void submit()}
+            onPress={done ? () => goBackOrHome(router) : () => void submit()}
             disabled={!done && (!canSubmit || loading)}
             accessibilityRole="button"
             style={[styles.cta, { backgroundColor: theme.colors.primary, opacity: done || canSubmit ? 1 : 0.4 }]}

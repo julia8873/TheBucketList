@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React from 'react';
 import {
   View,
@@ -101,7 +102,7 @@ export default function CreateAlbumScreen() {
                 formStyles.backButton,
                 { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
               ]}
-              onPress={() => router.back()}
+              onPress={() => goBackOrHome(router)}
               accessibilityLabel={t('common.back', { defaultValue: 'Volver' })}
             >
               <ChevronLeft color={theme.colors.foreground} size={22} strokeWidth={2} />

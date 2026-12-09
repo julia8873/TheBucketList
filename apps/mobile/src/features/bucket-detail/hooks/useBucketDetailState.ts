@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import type { View } from 'react-native';
@@ -1662,7 +1663,7 @@ export function useBucketDetailState() {
         confirmLabel: t('common.delete'),
         cancelLabel: t('common.cancel'),
         destructive: true,
-        onConfirm: () => deleteBucket.mutate(id, { onSuccess: () => router.back() }),
+        onConfirm: () => deleteBucket.mutate(id, { onSuccess: () => goBackOrHome(router) }),
       });
     });
   };
@@ -1685,7 +1686,7 @@ export function useBucketDetailState() {
             toast.error(error.message);
           } else {
             void queryClient.invalidateQueries({ queryKey: ['buckets'] });
-            router.back();
+            goBackOrHome(router);
           }
         },
       });

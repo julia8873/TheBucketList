@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { useState, useEffect, useMemo } from 'react';
 
@@ -424,7 +425,7 @@ export function useAlbumFormData(id?: string) {
 
         await addSelectedTasksToAlbum(id);
 
-        router.back();
+        goBackOrHome(router);
       } else {
         const newAlbum = await createAlbum.mutateAsync({
           title: name.trim(),
@@ -456,7 +457,7 @@ export function useAlbumFormData(id?: string) {
 
         if (newAlbum?.id) await addSelectedTasksToAlbum(newAlbum.id);
 
-        router.back();
+        goBackOrHome(router);
       }
     } catch (err: any) {
       console.error('Error saving album:', err);

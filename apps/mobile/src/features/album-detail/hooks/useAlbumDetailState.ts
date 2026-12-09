@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { useState, useRef, useEffect } from 'react';
 import type { View, ScrollView} from 'react-native';
@@ -401,7 +402,7 @@ export function useAlbumDetailState() {
             toast.error(error.message);
           } else {
             void queryClient.invalidateQueries({ queryKey: ['albums'] });
-            router.back();
+            goBackOrHome(router);
           }
         },
       });
@@ -1370,7 +1371,7 @@ export function useAlbumDetailState() {
         cancelLabel: t('common.cancel'),
         destructive: true,
         onConfirm: () => {
-          router.back();
+          goBackOrHome(router);
           deleteMutation.mutate(id || '1');
         },
       });

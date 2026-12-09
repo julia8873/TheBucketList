@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert, HEART_COLOR } from '@bucketlist/ui';
 import { themedStyleSheet } from '@bucketlist/ui';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -123,7 +124,7 @@ export default function ManageCollectionsScreen() {
         <Text style={{ color: theme.colors.foregroundMuted, textAlign: 'center', marginTop: 8, marginBottom: 24 }}>
           {t('collections.admin_restricted_manage')}
         </Text>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Pressable style={styles.backBtn} onPress={() => goBackOrHome(router)}>
           <Text style={{ color: '#0D0D0D', fontWeight: 'bold' }}>{t('common.back')}</Text>
         </Pressable>
       </View>
@@ -253,7 +254,7 @@ export default function ManageCollectionsScreen() {
             if (isReordering) {
               setIsReordering(false);
             } else {
-              router.back();
+              goBackOrHome(router);
             }
           }}
           style={[styles.circleBtn, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}

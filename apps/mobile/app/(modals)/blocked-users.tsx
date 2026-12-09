@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { themedStyleSheet } from '@bucketlist/ui';
 import React from 'react';
 import {
@@ -55,7 +56,7 @@ export default function BlockedUsersScreen() {
               <View style={[styles.header, { paddingHorizontal: 0 }]}>
                 <Pressable
                   style={[styles.backBtn, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
-                  onPress={() => router.back()}
+                  onPress={() => goBackOrHome(router)}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={t('common.back', { defaultValue: 'Volver' })}

@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert, HEART_COLOR } from '@bucketlist/ui';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -509,7 +510,7 @@ export default function AlbumDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('common.back', { defaultValue: 'Volver' })}
               style={styles.heroBtn}
-              onPress={() => state.router.back()}
+              onPress={() => goBackOrHome(state.router)}
             >
               <ChevronLeft size={22} color="#F3EEE3" strokeWidth={1.8} />
             </Pressable>

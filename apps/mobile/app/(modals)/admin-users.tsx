@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -113,7 +114,7 @@ export default function AdminUsersScreen() {
             defaultValue: 'Esta sección es exclusiva para administradores de The Bucket List.',
           })}
         </Text>
-        <Pressable style={styles.backBtnModal} onPress={() => router.back()}>
+        <Pressable style={styles.backBtnModal} onPress={() => goBackOrHome(router)}>
           <Text style={{ color: '#0D0D0D', fontWeight: 'bold' }}>{t('common.back', { defaultValue: 'Volver' })}</Text>
         </Pressable>
       </View>
@@ -217,7 +218,7 @@ export default function AdminUsersScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBackOrHome(router)}
           style={[styles.circleBtn, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
           hitSlop={8}
           accessibilityRole="button"

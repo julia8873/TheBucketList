@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { themedStyleSheet } from '@bucketlist/ui';
 import React, { useState } from 'react';
@@ -98,7 +99,7 @@ export default function ManageAdminsScreen() {
         </Text>
         <Pressable
           style={[styles.backBtnModal, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderWidth: 1 }]}
-          onPress={() => router.back()}
+          onPress={() => goBackOrHome(router)}
         >
           <Text style={[styles.backBtnText, { color: theme.colors.foreground }]}>{t('common.back')}</Text>
         </Pressable>
@@ -116,7 +117,7 @@ export default function ManageAdminsScreen() {
         <View style={styles.header}>
           <Pressable
             style={[styles.backBtn, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
-            onPress={() => router.back()}
+            onPress={() => goBackOrHome(router)}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}

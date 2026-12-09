@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { themedStyleSheet } from '@bucketlist/ui';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -186,7 +187,7 @@ export default function CreateCollectionModal() {
           onPress: async () => {
             try {
               await deleteMutation.mutateAsync(id);
-              router.back();
+              goBackOrHome(router);
             } catch (err: any) {
               Alert.alert(t('collections.error_title'), err?.message || t('collections.err_delete'));
             }
@@ -242,7 +243,7 @@ export default function CreateCollectionModal() {
         });
       }
 
-      router.back();
+      goBackOrHome(router);
     } catch (err: any) {
       Alert.alert(t('collections.error_title'), err?.message || t(isEditing ? 'collections.err_update' : 'collections.err_create'));
     }
@@ -281,7 +282,7 @@ export default function CreateCollectionModal() {
         <Typography variant="body" style={{ color: theme.colors.foregroundMuted, marginTop: 8, textAlign: 'center', marginBottom: 24 }}>
           {t('collections.admin_restricted_create')}
         </Typography>
-        <Pressable style={styles.submitBtn} onPress={() => router.back()}>
+        <Pressable style={styles.submitBtn} onPress={() => goBackOrHome(router)}>
           <Text style={styles.submitBtnText}>{t('common.back')}</Text>
         </Pressable>
       </View>
@@ -301,7 +302,7 @@ export default function CreateCollectionModal() {
         >
           {/* Header */}
           <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) }]}>
-            <Pressable style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
+            <Pressable style={styles.backBtn} onPress={() => goBackOrHome(router)} hitSlop={12}>
               <ChevronLeft color={theme.colors.foreground} size={24} />
             </Pressable>
             <View style={{ flex: 1, marginLeft: 12 }}>

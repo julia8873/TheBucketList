@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, Pressable } from 'react-native';
@@ -139,7 +140,7 @@ export default function EditBucketModal() {
       .then(({ data, error }) => {
         if (error || !data) {
           Alert.alert(t('task_form.alert_load_error_title'), error?.message || t('task_form.alert_task_not_found'));
-          router.back();
+          goBackOrHome(router);
           return;
         }
 
@@ -343,7 +344,7 @@ export default function EditBucketModal() {
         saveAlbum(),
       ]);
 
-      router.back();
+      goBackOrHome(router);
     } catch (error: any) {
       settleTaskCaches(queryClient); // deshace lo optimista recargando el estado real
       Alert.alert(
@@ -402,7 +403,7 @@ export default function EditBucketModal() {
                 styles.backButton,
                 { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
               ]}
-              onPress={() => router.back()}
+              onPress={() => goBackOrHome(router)}
               accessibilityLabel={t('common.back', { defaultValue: 'Volver' })}
             >
               <ChevronLeft color={theme.colors.foreground} size={22} strokeWidth={2} />

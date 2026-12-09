@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
@@ -176,7 +177,7 @@ export default function EditProfileScreen() {
 
       await queryClient.invalidateQueries({ queryKey: ['profile', user.id] });
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
-      router.back();
+      goBackOrHome(router);
     } catch (err: any) {
       setError(err?.message || t('profile.save_failed'));
     } finally {
@@ -212,7 +213,7 @@ export default function EditProfileScreen() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <Pressable
-              onPress={() => router.back()}
+              onPress={() => goBackOrHome(router)}
               accessibilityRole="button"
               accessibilityLabel={t('common.back', { defaultValue: 'Volver' })}
               style={[styles.back, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}

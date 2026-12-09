@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import {
@@ -205,7 +206,7 @@ export default function BucketDetailScreen() {
           )}
 
           <SafeAreaView style={styles.navOverlay} edges={['top']}>
-            <Pressable style={styles.navButton} onPress={() => state.router.back()}>
+            <Pressable style={styles.navButton} onPress={() => goBackOrHome(state.router)}>
               <ArrowLeft color="#FFF" size={20} strokeWidth={2} />
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 10 }}>

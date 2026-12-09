@@ -1,3 +1,4 @@
+import { goBackOrHome } from '@/utils/navigation';
 import { themedStyleSheet, HEART_COLOR } from '@bucketlist/ui';
 import React, { useState } from 'react';
 import {
@@ -36,7 +37,7 @@ export default function LikedContentScreen() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBackOrHome(router)}
           hitSlop={12}
           style={styles.backBtn}
           accessibilityRole="button"
