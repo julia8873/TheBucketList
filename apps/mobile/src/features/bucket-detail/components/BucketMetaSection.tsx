@@ -56,7 +56,7 @@ export function BucketMetaSection({
               {bucket.location_text}
             </Typography>
           </Pressable>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={styles.metaActions}>
             <Pressable
               onPress={() => router.push(`/map?initialTaskId=${bucket.id}` as any)}
               hitSlop={8}
@@ -292,7 +292,7 @@ export function BucketMetaSection({
             </Typography>
             <ExternalLink color={gold[400]} size={14} style={{ marginLeft: 4 }} />
           </Pressable>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={styles.metaActions}>
             {canEdit && onOpenDriveModal && (
               <Pressable
                 onPress={onOpenDriveModal}

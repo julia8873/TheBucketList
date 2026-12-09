@@ -144,6 +144,8 @@ export const styles = themedStyleSheet({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    minWidth: 0,
+    flexShrink: 1,
     paddingVertical: 4,
   },
   metaRemoveBtn: {
@@ -153,6 +155,12 @@ export const styles = themedStyleSheet({
   },
   metaText: {
     marginLeft: 8,
+    flexShrink: 1,
+  },
+  metaActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
   },
   description: {
     lineHeight: 22,
