@@ -44,8 +44,10 @@ export default function Root({ children }: PropsWithChildren) {
                 overscroll-behavior: none !important;
               }
               /* Web: los modales y capas de react-native-web se montan en <body>, fuera de la app.
-                 Se fuerzan al mismo recuadro centrado que la app (620 px) para que no salgan de él. */
-              body > div:not(#root) {
+                 Se fuerzan al mismo recuadro centrado que la app (620 px) para que no salgan de él.
+                 Solo afecta a los contenedores sin id (los de react-native-web); el aviso
+                 «tbl-app-banner» y #root conservan su posición. */
+              body > div:not([id]) {
                 position: fixed !important;
                 top: 0 !important;
                 bottom: 0 !important;
@@ -57,7 +59,7 @@ export default function Root({ children }: PropsWithChildren) {
                 z-index: 9000;
                 pointer-events: none;
               }
-              body > div:not(#root) > * {
+              body > div:not([id]) > * {
                 pointer-events: auto;
               }
             `,
