@@ -256,7 +256,7 @@ export async function registerForPushNotificationsAsync(userId: string): Promise
         console.warn('Error saving to push_tokens table:', err);
       }
 
-      // Guardar en tabla profiles
+      // El servidor lo mueve a push_tokens y lo marca como el más reciente (profiles es público)
       try {
         await supabase
           .from('profiles')
@@ -509,92 +509,6 @@ export async function displayInAppNotification(record: any, currentUserId: strin
     });
   } catch (err) {
     console.warn('[notifications] Error displaying in-app notification:', err);
-  }
-}
-
-/**
- * Envía una notificación push remota mediante la API de Expo.
- * @deprecated Las notificaciones push se gestionan centralmente en el backend mediante el
- * webhook sobre la tabla `notifications` y la Edge Function `push-notifications`. No debe
- * llamarse desde el cliente para evitar notificaciones duplicadas en los dispositivos físicos.
- */
-export async function sendPushNotification(
-  tokenOrUserId: string,
-  title: string,
-  body: string,
-  data: Record<string, any> = {}
-) {
-  let targetTokens: string[] = [];
-
-  if (tokenOrUserId.startsWith('ExponentPushToken[')) {
-    targetTokens.push(tokenOrUserId);
-  } else if (tokenOrUserId.includes('-')) {
-    // Es un user_id: buscar en get_user_push_tokens (RPC con security definer) y en profiles
-    const [rpcRes, ptRes, profRes] = await Promise.all([
-      Promise.resolve(supabase.rpc('get_user_push_tokens', { p_user_id: tokenOrUserId })).catch(() => ({ data: null })),
-      Promise.resolve(supabase.from('push_tokens').select('token').eq('user_id', tokenOrUserId)).catch(() => ({ data: null })),
-      Promise.resolve(supabase.from('profiles').select('push_token, language').eq('id', tokenOrUserId).maybeSingle()).catch(() => ({ data: null })),
-    ]);
-
-    const set = new Set<string>();
-    if (rpcRes.data && Array.isArray(rpcRes.data)) {
-      rpcRes.data.forEach((r: any) => {
-        const t = typeof r === 'string' ? r : r?.token;
-        if (t) set.add(t);
-      });
-    }
-    if (profRes.data?.push_token) set.add(profRes.data.push_token);
-    (ptRes.data as any[])?.forEach((r) => {
-      if (r?.token) set.add(r.token);
-    });
-    targetTokens = Array.from(set);
-
-    const userLang = profRes.data?.language || 'es';
-    if (userLang === 'en') {
-      const titleMap: Record<string, string> = {
-        'Nuevo seguidor 👋': 'New follower 👋',
-        'Nueva reacción 💛': 'New reaction 💛',
-        'Nuevo comentario 💬': 'New comment 💬',
-        'Nueva mención 🏷️': 'New mention 🏷️',
-        'Solicitud de seguimiento 👥': 'Follow request 👥',
-        'Solicitud aceptada ✨': 'Request accepted ✨',
-        '¡Objetivo cumplido! 🎉': 'Goal achieved! 🎉',
-        'Fecha límite próxima ⏳': 'Deadline approaching ⏳',
-        'Invitación a colaborar 🤝': 'Collaboration invite 🤝',
-        'Actualización de tarea 🎯': 'Task update 🎯',
-        'Actualización de álbum 📁': 'Album update 📁',
-      };
-      const mappedTitle = titleMap[title];
-      if (mappedTitle) title = mappedTitle;
-      const translated = translateContentToEn(body);
-      if (translated) body = translated;
-    }
-  }
-
-  if (targetTokens.length === 0) return;
-
-  const messages = targetTokens.map((to) => ({
-    to,
-    title,
-    body,
-    sound: 'default',
-    channelId: 'default',
-    priority: 'high',
-    data,
-  }));
-
-  try {
-    await fetch('https://exp.host/--/api/v2/push/send', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Accept-encoding': 'gzip, deflate',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(messages),
-    });
-  } catch (err) {
-    console.warn('Error sending expo push notification:', err);
   }
 }
 

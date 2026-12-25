@@ -38,31 +38,17 @@ export default function LoginScreen() {
         const { error: err } = await supabase.auth.signInWithPassword({ email: id.toLowerCase(), password });
         if (err) throw err;
       } else {
-        // Login con nombre de usuario: resolver vía RPC a auth.users
-        const { data: email, error: rpcErr } = await (supabase.rpc as any)('get_email_by_username', {
-          p_username: id,
+        // Login con nombre de usuario: el servidor resuelve el correo sin revelarlo
+        const { data, error: fnErr } = await supabase.functions.invoke('login-with-username', {
+          body: { identifier: id, password },
         });
-
-        if (email) {
-          const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-          if (err) throw err;
-        } else {
-          try {
-            const { data, error: fnErr } = await supabase.functions.invoke('login-with-username', {
-              body: { identifier: id, password },
-            });
-            if (fnErr || !data?.session) {
-              throw new Error('Invalid login credentials');
-            }
-            const { error: sessErr } = await supabase.auth.setSession({
-              access_token: data.session.access_token,
-              refresh_token: data.session.refresh_token,
-            });
-            if (sessErr) throw sessErr;
-          } catch {
-            throw new Error('Invalid login credentials');
-          }
-        }
+        if (fnErr) throw fnErr;
+        if (!data?.session) throw new Error(data?.error || 'Invalid login credentials');
+        const { error: sessErr } = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+        if (sessErr) throw sessErr;
       }
       // El RootNavigator redirige en cuanto cambia la sesión.
     } catch (e) {

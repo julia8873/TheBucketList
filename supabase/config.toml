@@ -428,3 +428,9 @@ entrypoint = "./functions/push-notifications/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/push-notifications/*.html" ]
+
+[functions.login-with-username]
+enabled = true
+verify_jwt = true
+import_map = "./functions/login-with-username/deno.json"
+entrypoint = "./functions/login-with-username/index.ts"
