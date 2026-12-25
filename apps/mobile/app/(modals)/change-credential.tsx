@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { fontFamily, useTheme } from '@bucketlist/ui';
 import { supabase } from '../../src/services/supabase';
 import { useAuthStore } from '../../src/stores/auth.store';
+import { requestEmailChange } from '../../src/services/api/email';
+import { mapAuthError } from '../../src/utils/authErrors';
 
 /** Cambiar correo o contraseña. ?type=email | password */
 export default function ChangeCredentialScreen() {
@@ -34,28 +36,14 @@ export default function ChangeCredentialScreen() {
     setError(null);
 
     if (isEmail) {
-      const cleanEmail = value.trim().toLowerCase();
-      const { error: rpcErr } = await supabase.rpc('update_user_email', { new_email: cleanEmail });
-      if (rpcErr) {
+      try {
+        await requestEmailChange(value);
+        setDone(true);
+      } catch (e) {
+        setError(mapAuthError((e as Error)?.message, t));
+      } finally {
         setLoading(false);
-        setError(rpcErr.message || t('common.error_update', { defaultValue: 'No se pudo actualizar' }));
-        return;
       }
-
-      // Refrescar el usuario en auth store con el nuevo email
-      const { data: userData } = await supabase.auth.getUser();
-      if (userData?.user) {
-        const currentSession = useAuthStore.getState().session;
-        if (currentSession) {
-          useAuthStore.getState().setSession({
-            ...currentSession,
-            user: userData.user,
-          });
-        }
-      }
-
-      setLoading(false);
-      goBackOrHome(router);
       return;
     }
 
@@ -96,7 +84,7 @@ export default function ChangeCredentialScreen() {
         <View style={styles.body}>
           {done ? (
             <Text style={[styles.info, { color: theme.colors.foreground }]}>
-              {t('settings.password_updated')}
+              {isEmail ? t('settings.email_confirm_sent', { email: value.trim().toLowerCase() }) : t('settings.password_updated')}
             </Text>
           ) : (
             <>

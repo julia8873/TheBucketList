@@ -9,12 +9,14 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera, ChevronLeft, Lock } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Avatar, fontFamily, useTheme, PageTitle } from '@bucketlist/ui';
+import { Avatar, fontFamily, useTheme, PageTitle, toast } from '@bucketlist/ui';
 import { supabase } from '../../src/services/supabase';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { OptionDialog } from '../../src/components/SettingsParts';
 import { initialsOf } from '../../src/utils/initials';
 import { uploadAvatar } from '../../src/services/api/avatar';
+import { requestEmailChange } from '../../src/services/api/email';
+import { mapAuthError } from '../../src/utils/authErrors';
 import { getCharCount, truncateChars } from '../../src/utils/unicodeUtils';
 
 const BIO_MAX = 120;
@@ -152,27 +154,14 @@ export default function EditProfileScreen() {
         throw updateError;
       }
 
-      // Si el correo ha cambiado, actualizarlo directamente en auth.users sin enviar verificación
+      // El correo no cambia hasta que se confirma con los enlaces enviados
       if (emailClean !== (user.email ?? '').toLowerCase()) {
-        const { error: emailErr } = await supabase.rpc('update_user_email', {
-          new_email: emailClean,
-        });
-
-        if (emailErr) {
-          throw new Error(emailErr.message || 'No se pudo actualizar el correo electrónico');
+        try {
+          await requestEmailChange(emailClean);
+        } catch (e) {
+          throw new Error(mapAuthError((e as Error)?.message, t));
         }
-
-        // Refrescar el usuario en auth store con el nuevo email
-        const { data: userData } = await supabase.auth.getUser();
-        if (userData?.user) {
-          const currentSession = useAuthStore.getState().session;
-          if (currentSession) {
-            useAuthStore.getState().setSession({
-              ...currentSession,
-              user: userData.user,
-            });
-          }
-        }
+        toast.show({ type: 'info', duration: 10000, message: t('settings.email_confirm_sent', { email: emailClean }) });
       }
 
       await queryClient.invalidateQueries({ queryKey: ['profile', user.id] });

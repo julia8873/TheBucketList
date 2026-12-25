@@ -1260,7 +1260,7 @@ const en = {
     min_chars: 'Minimum 8 characters',
     passwords_dont_match: 'Passwords do not match',
     update: 'Update',
-    email_confirm_sent: 'Your email has been updated successfully.',
+    email_confirm_sent: 'We sent a link to {{email}}. Open it to confirm the change; until then, keep signing in with your current email.',
     password_updated: 'Your password has been updated.',
     visibility_guide_row: 'How visibility works',
     visibility_guide_row_desc: 'Explanation on private accounts, public tasks, and followers',

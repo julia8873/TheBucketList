@@ -1260,7 +1260,7 @@ const es = {
     min_chars: 'Mínimo 8 caracteres',
     passwords_dont_match: 'Las contraseñas no coinciden',
     update: 'Actualizar',
-    email_confirm_sent: 'Tu correo electrónico se ha actualizado correctamente.',
+    email_confirm_sent: 'Te hemos enviado un enlace a {{email}}. Ábrelo para confirmar el cambio; hasta entonces, sigue entrando con tu correo actual.',
     password_updated: 'Tu contraseña se ha actualizado.',
     visibility_guide_row: 'Cómo funciona la visibilidad',
     visibility_guide_row_desc: 'Explicación sobre cuentas privadas, tareas públicas y seguidores',
