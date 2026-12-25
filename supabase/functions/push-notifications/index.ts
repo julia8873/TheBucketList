@@ -137,24 +137,9 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
-// Caché en memoria para evitar duplicados si el webhook se reintenta o llega repetido
-const processedNotifications = new Map<string, number>();
-
-function isDuplicateNotification(id: string): boolean {
-  const now = Date.now();
-  // Limpieza periódica de registros de más de 2 minutos
-  for (const [key, timestamp] of processedNotifications.entries()) {
-    if (now - timestamp > 120_000) {
-      processedNotifications.delete(key);
-    }
-  }
-
-  if (processedNotifications.has(id)) {
-    return true;
-  }
-  processedNotifications.set(id, now);
-  return false;
-}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** El webhook llega en segundos; el margen cubre reintentos sin permitir reenviar avisos antiguos. */
+const MAX_AGE_MS = 10 * 60 * 1000;
 
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') {
@@ -168,10 +153,25 @@ Deno.serve(async (req: Request) => {
     const payload = await req.json();
 
     if (payload.type === 'INSERT' && payload.table === 'notifications') {
-      const record = payload.record;
-      if (!record || !record.recipient_id) {
+      const notificationId = payload.record?.id;
+      if (typeof notificationId !== 'string' || !UUID_RE.test(notificationId)) {
         return new Response(JSON.stringify({ message: 'Invalid payload' }), {
           status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      // La función es pública: del payload solo se usa el id. El contenido sale de la base de datos.
+      const { data: record, error: recordError } = await supabaseAdmin
+        .from('notifications')
+        .select('id, recipient_id, actor_id, type, bucket_id, album_id, comment_id, content, created_at')
+        .eq('id', notificationId)
+        .maybeSingle();
+      if (recordError) throw recordError;
+
+      if (!record || Date.now() - new Date(record.created_at).getTime() > MAX_AGE_MS) {
+        return new Response(JSON.stringify({ message: 'Notification ignored' }), {
+          status: 200,
           headers: { 'Content-Type': 'application/json' },
         });
       }
@@ -184,13 +184,17 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      // Evitar envíos duplicados si el webhook se reintenta o llega por duplicado
-      if (record.id && isDuplicateNotification(record.id)) {
+      // Cada notificación se envía una sola vez, aunque el webhook se repita
+      const { error: deliveryError } = await supabaseAdmin
+        .from('push_deliveries')
+        .insert({ notification_id: record.id });
+      if (deliveryError?.code === '23505') {
         return new Response(JSON.stringify({ message: 'Duplicate webhook event ignored' }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         });
       }
+      if (deliveryError) throw deliveryError;
 
       // 1. Obtener token push e idioma del destinatario en una sola consulta ligera (ahorra egress)
       const { data: profile } = await supabaseAdmin
