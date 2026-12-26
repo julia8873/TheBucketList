@@ -8,6 +8,7 @@ import { mapAuthError } from '../../src/utils/authErrors';
 import { useGoogleAuth } from '../../src/hooks/useGoogleAuth';
 import { afterBrowserReturn } from '../../src/utils/afterBrowserReturn';
 import { InlineDialog, type InlineDialogState } from '../../src/components/auth/InlineDialog';
+import { VerifyEmailStep } from '../../src/components/auth/VerifyEmailStep';
 import {
   AuthScreen, AuthInput, PillButton, GoogleButton, OrDivider, SwitchLink,
 } from '../../src/components/auth/AuthParts';
@@ -23,6 +24,8 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<InlineDialogState | null>(null);
+
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const { signInWithGoogle, loading: googleLoading } = useGoogleAuth('login');
 
@@ -52,7 +55,14 @@ export default function LoginScreen() {
       }
       // El RootNavigator redirige en cuanto cambia la sesión.
     } catch (e) {
-      setError(mapAuthError((e as Error)?.message, t));
+      const message = (e as Error)?.message ?? '';
+      const id = identifier.trim().toLowerCase();
+      // Cuenta sin verificar: se pide el código (con nombre de usuario no conocemos el correo)
+      if (id.includes('@') && message.toLowerCase().includes('email not confirmed')) {
+        setPendingEmail(id);
+        return;
+      }
+      setError(mapAuthError(message, t));
     } finally {
       setLoading(false);
     }
@@ -88,6 +98,10 @@ export default function LoginScreen() {
         break;
     }
   };
+
+  if (pendingEmail) {
+    return <VerifyEmailStep email={pendingEmail} sendOnMount onBack={() => setPendingEmail(null)} />;
+  }
 
   return (
     <>

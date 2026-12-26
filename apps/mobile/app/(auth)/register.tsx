@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text, StyleSheet, Keyboard, type TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { mapAuthError, EMAIL_RE, USERNAME_RE, sanitizeUsername } from '../../src
 import { useGoogleAuth } from '../../src/hooks/useGoogleAuth';
 import { afterBrowserReturn } from '../../src/utils/afterBrowserReturn';
 import { InlineDialog, type InlineDialogState } from '../../src/components/auth/InlineDialog';
+import { VerifyEmailStep } from '../../src/components/auth/VerifyEmailStep';
 import {
   AuthScreen, AuthInput, PillButton, GoogleButton, OrDivider, SwitchLink, LegalNote,
 } from '../../src/components/auth/AuthParts';
@@ -30,6 +31,9 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Correo pendiente de verificar con el código (solo si Supabase exige confirmarlo)
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const { signInWithGoogle, loading: googleLoading } = useGoogleAuth('register');
 
@@ -228,15 +232,8 @@ export default function RegisterScreen() {
 
       if (data.session) return;
 
-      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
-      if (!signInErr && signInData?.session) return;
-      if (signInErr) {
-        router.replace('/(auth)/login');
-        return;
-      }
+      // Sin sesión = hay que confirmar el correo con el código que se acaba de enviar
+      setPendingEmail(cleanEmail);
     } catch (e: any) {
       const msg = e?.message ?? '';
       if (msg.includes('already registered') || msg.includes('already been registered') || (msg.includes('duplicate key') && msg.includes('email'))) {
@@ -282,6 +279,16 @@ export default function RegisterScreen() {
         break;
     }
   };
+
+  if (pendingEmail) {
+    return (
+      <VerifyEmailStep
+        email={pendingEmail}
+        signup={{ username: cleanUsername, password }}
+        onBack={() => setPendingEmail(null)}
+      />
+    );
+  }
 
   return (
     <>

@@ -34,6 +34,7 @@ select throws_ok($$select public.get_email_by_username('vis_victim')$$, '42501',
 set local role service_role;
 select is(public.get_email_by_username('vis_victim'), 'vis-victim@test.local', 'el servidor sí puede resolverlo');
 reset role;
+update auth.users set email_confirmed_at = now() where id = 'a0000000-0000-4000-8000-000000000001';
 select is(public.check_email_available('vis-victim@test.local'), false, 'el email sigue contando como registrado');
 
 select * from finish();

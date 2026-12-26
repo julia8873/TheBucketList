@@ -1034,6 +1034,9 @@ isOneToOne: false
 "can_edit_bucket":
 { Args: { "p_bucket_id": string }; Returns: boolean
                            },
+"claim_signup_username":
+{ Args: { "p_username": string }; Returns: undefined
+                           },
 "check_email_available":
 { Args: { "email_to_check": string }; Returns: boolean
                            },

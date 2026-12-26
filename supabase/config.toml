@@ -222,11 +222,10 @@ web3 = 30
 enable_signup = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
-# Debe ser false mientras enable_confirmations sea false: si no, bastaría con abrir el enlace del
-# correo antiguo y el nuevo quedaría sin verificar.
+# false: el cambio se confirma solo desde el correo nuevo, que es lo que explica la app.
 double_confirm_changes = false
 # If enabled, users need to confirm their email address before signing in.
-enable_confirmations = false
+enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = false
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
@@ -246,9 +245,10 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# [auth.email.template.confirmation]
-# subject = "Tu código de verificación"
-# content_path = "./supabase/templates/confirmation.html"
+# La app pide el código ({{ .Token }}); la plantilla no lleva enlace a propósito.
+[auth.email.template.confirmation]
+subject = "Tu código de The Bucket List"
+content_path = "./supabase/templates/confirmation.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
