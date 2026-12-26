@@ -321,6 +321,7 @@ export const styles = themedStyleSheet({
     flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8,
   },
   btnCopyAlbumText: { fontFamily: 'Inter_700Bold', fontSize: 16, color: '#0D0D0D' },
+  inviteNotice: { fontFamily: 'Inter_600SemiBold', fontSize: 14, lineHeight: 20, color: '#D4B13A', marginTop: 12, marginHorizontal: 12 },
   readOnlyDoneBadge: {
     width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(16, 185, 129, 0.15)',
     borderWidth: 1, borderColor: '#10B981', alignItems: 'center', justifyContent: 'center',

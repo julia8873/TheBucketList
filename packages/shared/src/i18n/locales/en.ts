@@ -2762,6 +2762,10 @@ const en = {
   },
 
   album_detail: {
+    invite_accept: 'Accept invite',
+    invite_notice: '{{name}} invited you to collaborate on this album.',
+    invite_accepted: 'You are now a collaborator on this album',
+    invite_unavailable: 'This invitation is no longer available.',
     share_album_intro: '✨ Check out this album on TheBucketList!',
     share_album_view: 'View album in app or web:',
     share_download_app: 'Get TheBucketList free on Google Play:',

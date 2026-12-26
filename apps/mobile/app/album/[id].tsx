@@ -2,7 +2,7 @@ import { goBackOrHome } from '@/utils/navigation';
 import { Alert, HEART_COLOR } from '@bucketlist/ui';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
-import { View, Text, Pressable, ScrollView, RefreshControl, TextInput, StyleSheet, Dimensions } from 'react-native';
+import { ActivityIndicator, View, Text, Pressable, ScrollView, RefreshControl, TextInput, StyleSheet, Dimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -674,6 +674,12 @@ export default function AlbumDetailScreen() {
           <Text style={styles.albumDescription}>{album.description}</Text>
         ) : null}
 
+        {state.isPendingInvitation && (
+          <Text style={styles.inviteNotice}>
+            {t('album_detail.invite_notice', { name: album.owner?.display_name || album.owner?.username || '' })}
+          </Text>
+        )}
+
         {/* Colaboradores y creadores del álbum (círculos consistentes con tareas, sin "Creado por:") */}
         {(album.owner || (state.albumCollaborators && state.albumCollaborators.length > 0) || state.canEdit) && state.id !== 'unassigned' && (
           <View style={styles.collaboratorsSection}>
@@ -1218,6 +1224,33 @@ export default function AlbumDetailScreen() {
               <Text style={styles.btnAddText}>
                 {t('albums.add_task', { defaultValue: 'Añadir tarea' })}
               </Text>
+            </Pressable>
+          </>
+        ) : state.isPendingInvitation ? (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.btnEdit}
+              onPress={() => void state.handleRespondToInvite(false)}
+              disabled={state.respondingInvite !== null}
+            >
+              {state.respondingInvite === 'decline' ? (
+                <ActivityIndicator size="small" color="#D4B13A" />
+              ) : (
+                <Text style={styles.btnEditText}>{t('bucket.collab_invite_decline')}</Text>
+              )}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.btnAdd}
+              onPress={() => void state.handleRespondToInvite(true)}
+              disabled={state.respondingInvite !== null}
+            >
+              {state.respondingInvite === 'accept' ? (
+                <ActivityIndicator size="small" color="#0D0D0D" />
+              ) : (
+                <Text style={styles.btnAddText}>{t('album_detail.invite_accept')}</Text>
+              )}
             </Pressable>
           </>
         ) : (

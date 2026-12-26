@@ -28,6 +28,7 @@ import {
   useToggleAlbumLike,
 } from '@/hooks/useSocial';
 import { uploadAlbumCover } from '@/services/api/albumCover';
+import { respondToAlbumInvite } from '@/services/api/albumInvites';
 import type { TaskSortField, TaskSortDir } from '../components/AlbumSortModal';
 import { useAlbumTags, useSyncAlbumTags } from '@/hooks/useAlbumTags';
 import type { TagItem } from '@/components/TagAssignSheet';
@@ -290,6 +291,47 @@ export function useAlbumDetailState() {
   const isOwner = Boolean(rawOwnerId && isSelf(rawOwnerId));
   const isCollaborator = !isOwner && albumCollaborators.some((c: any) => isSelf(c.id) && c.status === 'accepted');
   const canEdit = isOwner || isCollaborator;
+  /** Me han invitado a colaborar y aún no he respondido. */
+  const isPendingInvitation = !isOwner && albumCollaborators.some((c: any) => isSelf(c.id) && c.status === 'pending');
+
+  const [respondingInvite, setRespondingInvite] = useState<'accept' | 'decline' | null>(null);
+
+  const handleRespondToInvite = async (accept: boolean) => {
+    if (!user?.id || !isPendingInvitation || respondingInvite) return;
+    setRespondingInvite(accept ? 'accept' : 'decline');
+    try {
+      const found = await respondToAlbumInvite(cleanId, user.id, accept);
+      if (accept) {
+        if (found) toast.success(t('album_detail.invite_accepted'));
+        else toast.error(t('album_detail.invite_unavailable'));
+      }
+      // La invitación ya está respondida: quita sus botones en la lista de notificaciones
+      void supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('recipient_id', user.id)
+        .eq('album_id', cleanId)
+        .eq('type', 'album_invite')
+        .then(() => {
+          void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+          void queryClient.invalidateQueries({ queryKey: ['unreadNotificationsCount'] });
+        });
+      void queryClient.invalidateQueries({ queryKey: ['albums'] });
+      void queryClient.invalidateQueries({ queryKey: ['buckets'] });
+      void queryClient.invalidateQueries({ queryKey: ['item_participants'] });
+      // Al rechazar un álbum que no es público se pierde el acceso: no tiene sentido seguir aquí
+      if (!accept && album?.visibility !== 'public') {
+        goBackOrHome(router);
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: ['album', id] });
+      await queryClient.invalidateQueries({ queryKey: ['albumCollaborators', cleanId] });
+    } catch (e: any) {
+      Alert.alert(t('common.error'), e?.message || t('bucket_detail.respond_invite_error'));
+    } finally {
+      setRespondingInvite(null);
+    }
+  };
 
   /** El dueño o cualquier colaborador quita a otro colaborador o cancela su invitación pendiente. */
   const handleRemoveAlbumCollaborator = async (targetUserId: string) => {
@@ -1408,6 +1450,9 @@ export function useAlbumDetailState() {
     isOwner,
     isCollaborator,
     canEdit,
+    isPendingInvitation,
+    respondingInvite,
+    handleRespondToInvite,
     taskSortField,
     setTaskSortField,
     taskSortDir,

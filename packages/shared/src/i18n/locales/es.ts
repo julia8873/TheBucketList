@@ -2762,6 +2762,10 @@ const es = {
   },
 
   album_detail: {
+    invite_accept: 'Aceptar colaborar',
+    invite_notice: '{{name}} te ha invitado a colaborar en este álbum.',
+    invite_accepted: 'Ya colaboras en este álbum',
+    invite_unavailable: 'Esta invitación ya no está disponible.',
     share_album_intro: '✨ ¡Mira este álbum en TheBucketList!',
     share_album_view: 'Ver álbum en la app o web:',
     share_download_app: 'Descárgate TheBucketList gratis en Google Play:',

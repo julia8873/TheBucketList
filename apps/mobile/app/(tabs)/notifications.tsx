@@ -10,6 +10,7 @@ import { useAuthStore } from '../../src/stores/auth.store';
 import { usePullToRefresh } from '../../src/hooks/useAutoRefresh';
 import { supabase } from '../../src/services/supabase';
 import { bucketApi } from '../../src/services/api/bucket';
+import { respondToAlbumInvite } from '../../src/services/api/albumInvites';
 import { getNotificationRoute, getSpecificNotificationText, translateContentToEn, isActionableNotification } from '../../src/utils/notificationRouting';
 import { prefetchBucketDetail } from '../../src/features/bucket-detail/bucketDetailQueries';
 import { useQueryClient } from '@tanstack/react-query';
@@ -122,20 +123,12 @@ export default function NotificationsScreen() {
           }
         }
       } else if (notification.type === 'album_invite') {
-        if (accept) {
-          await supabase
-            .from('album_members')
-            .update({ status: 'accepted' })
-            .eq('album_id', notification.album_id)
-            .eq('user_id', user!.id);
-        } else {
-          await supabase
-            .from('album_members')
-            .delete()
-            .eq('album_id', notification.album_id)
-            .eq('user_id', user!.id);
-        }
+        const found = await respondToAlbumInvite(notification.album_id, user!.id, accept);
         markAsRead.mutate(notification.id);
+        if (accept && !found) {
+          toast.error(t('album_detail.invite_unavailable'));
+          return;
+        }
         void queryClient.invalidateQueries({ queryKey: ['albums'] });
         void queryClient.invalidateQueries({ queryKey: ['album', notification.album_id] });
         void queryClient.invalidateQueries({ queryKey: ['albumCollaborators', notification.album_id] });
