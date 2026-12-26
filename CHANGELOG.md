@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.16] - 2026-12-26
+
+### Changed
+- Android release builds are now optimized and obfuscated, as Google Play requires.
+- The buttons on the sign-in and sign-up screens scroll together with the form.
+
+### Fixed
+- The keyboard no longer covers the field being edited on Android.
+- The comment box is no longer cut off when the keyboard is open.
+
 ## [1.0.15] - 2026-12-26
 
 ### Added
