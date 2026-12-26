@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   ScrollView,
-  KeyboardAvoidingView,
   Platform,
   Linking,
   StyleSheet,
@@ -18,7 +17,7 @@ import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { normalizeStorageUrl, LEGAL_URLS } from '../../constants/urls';
-import { Typography, Button, Icon, useTheme, spacing, radii, fontFamily, gold } from '@bucketlist/ui';
+import { KeyboardAvoider, Typography, Button, Icon, useTheme, spacing, radii, fontFamily, gold } from '@bucketlist/ui';
 
 // ─── Layout de pantalla ─────────────────────────────────────────────────────
 
@@ -37,7 +36,7 @@ export function AuthScreen({ title, subtitle, onBack, progress, footer, children
   const { t } = useTranslation();
   return (
     <SafeAreaView style={[s.flex, { backgroundColor: theme.colors.background }]}>
-      <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoider style={s.flex}>
         <View style={s.topRow}>
           {onBack ? (
             <Pressable
@@ -69,10 +68,10 @@ export function AuthScreen({ title, subtitle, onBack, progress, footer, children
             <Typography variant="sm" color={theme.colors.foregroundSubtle}>{subtitle}</Typography>
           ) : null}
           <View style={s.body}>{children}</View>
+          {/* Dentro del scroll: fijo abajo, con el teclado abierto apenas dejaba sitio para los campos */}
+          {footer ? <View style={s.footer}>{footer}</View> : null}
         </ScrollView>
-
-        {footer ? <View style={s.footer}>{footer}</View> : null}
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }
@@ -370,10 +369,10 @@ const s = themedStyleSheet({
   back: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   track: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 3, borderRadius: 2 },
-  scroll: { flexGrow: 1, paddingHorizontal: spacing[3], paddingTop: spacing[5], paddingBottom: spacing[4] },
+  scroll: { flexGrow: 1, paddingHorizontal: spacing[3], paddingTop: spacing[5] },
   title: { marginBottom: spacing[1] },
   body: { marginTop: spacing[6], gap: spacing[4] },
-  footer: { paddingHorizontal: spacing[3], paddingBottom: Platform.OS === 'ios' ? 52 : 46, paddingTop: spacing[2], gap: spacing[3] },
+  footer: { marginTop: 'auto', paddingBottom: Platform.OS === 'ios' ? 52 : 46, paddingTop: spacing[5], gap: spacing[3] },
   field: { gap: spacing[2] },
   label: { fontFamily: fontFamily.serifBold, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' },
   inputRow: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: spacing[3], borderRadius: radii.full },

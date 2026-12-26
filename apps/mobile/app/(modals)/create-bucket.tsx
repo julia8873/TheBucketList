@@ -1,7 +1,7 @@
 import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import React, { useState, useEffect, useRef } from 'react';
-import { View, ScrollView, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Platform, Pressable, Text, TextInput, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,7 +9,7 @@ import { createBucketSchema, type CreateBucketForm } from '@bucketlist/shared';
 import { useCreateBucket } from '../../src/hooks/useBuckets';
 import { supabase } from '../../src/services/supabase';
 import { storageApi } from '../../src/services/api/storage';
-import { PageTitle, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, PageTitle, useTheme } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { LocationPickerModal } from '../../src/components/LocationPickerModal';
 import type { TagItem } from '../../src/components/TagPickerSheet';
@@ -277,10 +277,7 @@ export default function CreateBucketModal() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={['top']}>
-      <KeyboardAvoidingView
-        style={[styles.container, { backgroundColor: theme.colors.background }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
+      <KeyboardAvoider style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={styles.scrollContent}
@@ -561,7 +558,7 @@ export default function CreateBucketModal() {
             )}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

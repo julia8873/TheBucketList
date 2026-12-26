@@ -2,9 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Check, Link2 } from 'lucide-react-native';
-import { Typography, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, Typography, useTheme } from '@bucketlist/ui';
 import { gold, dark } from '@bucketlist/ui/src/tokens/colors';
 import { useTranslation } from '@bucketlist/shared';
 import { supabase } from '../services/supabase';
@@ -249,7 +247,7 @@ export function TaskMentionPickerSheet({ visible, currentBucketId, mentionedIds,
 
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         <View style={sheetStyles.sheetBackdrop}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
           <Animated.View
@@ -327,7 +325,7 @@ export function TaskMentionPickerSheet({ visible, currentBucketId, mentionedIds,
             )}
           </Animated.View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

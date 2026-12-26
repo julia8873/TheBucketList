@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, View, Pressable, Animated, ActivityIndicator, StyleSheet, TextInput, ScrollView } from 'react-native';
 import { useTranslation } from '@bucketlist/shared';
-import { Typography, toast, VISIBILITY_COLORS } from '@bucketlist/ui';
+import { KeyboardAvoider, Typography, toast, VISIBILITY_COLORS } from '@bucketlist/ui';
 import { gold, dark } from '@bucketlist/ui/src/tokens/colors';
 import { CoverColorPicker } from '@/components/CoverColorPicker';
 import { customGradientValue, presetValue, solidCoverValue } from '@/constants/coverPresets';
@@ -108,7 +108,7 @@ export function BucketBottomSheet({
       animationType="none"
       onRequestClose={() => closeSheet()}
     >
-      <View style={styles.sheetBackdrop}>
+      <KeyboardAvoider style={styles.sheetBackdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => closeSheet()} />
         <Animated.View
           style={[
@@ -549,7 +549,7 @@ export function BucketBottomSheet({
             </>
           )}
         </Animated.View>
-      </View>
+      </KeyboardAvoider>
     </Modal>
 
     {showCloneDialog && (

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TextInput, Pressable, StyleSheet, ScrollView, Modal,
-  ActivityIndicator, KeyboardAvoidingView, Platform
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Search, Check, Users, X, UserMinus } from 'lucide-react-native';
-import { themedStyleSheet, Avatar, fontFamily, useTheme, Alert, Typography } from '@bucketlist/ui';
+import { KeyboardAvoider, themedStyleSheet, Avatar, fontFamily, useTheme, Alert, Typography } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../stores/auth.store';
@@ -323,12 +323,9 @@ export function CollaboratorPickerSheet({ visible, selected, onChange, onClose, 
       onRequestClose={onClose}
     >
       {/* Hoja que sube desde abajo; tocar fuera la cierra */}
-      <View style={styles.modalBackdrop}>
+      <KeyboardAvoider style={styles.modalBackdrop} topInset={insets.top}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('collab_picker.close')} />
-        <KeyboardAvoidingView
-          style={styles.sheetWrap}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        <View style={styles.sheetWrap}>
         <View style={[styles.container, { backgroundColor: theme.colors.background, paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.grabber} />
           {/* Cabecera de la hoja */}
@@ -516,8 +513,8 @@ export function CollaboratorPickerSheet({ visible, selected, onChange, onClose, 
             </Pressable>
           </View>
         </View>
-        </KeyboardAvoidingView>
-      </View>
+        </View>
+      </KeyboardAvoider>
     </Modal>
   );
 }

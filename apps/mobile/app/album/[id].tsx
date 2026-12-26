@@ -27,7 +27,7 @@ import {
   ChevronsUpDown,
   ChevronsDownUp,
 } from 'lucide-react-native';
-import { Skeleton, Avatar, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, Skeleton, Avatar, useTheme } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -446,7 +446,7 @@ export default function AlbumDetailScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoider style={styles.container}>
       <ScrollView
         ref={state.scrollRef}
         style={styles.scroll}
@@ -457,7 +457,7 @@ export default function AlbumDetailScreen() {
           paddingBottom:
             insets.bottom +
             (state.isSelectionMode ? 290 : state.id === 'unassigned' ? 150 : 130) +
-            (state.keyboardHeight > 0 ? state.keyboardHeight + 60 : 0),
+            (state.keyboardHeight > 0 ? 60 : 0),
         }}
         refreshControl={
           manualDragEnabled || state.dragging ? undefined : (
@@ -1447,6 +1447,6 @@ export default function AlbumDetailScreen() {
           title={album.title}
         />
       )}
-    </View>
+    </KeyboardAvoider>
   );
 }

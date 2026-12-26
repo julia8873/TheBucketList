@@ -12,7 +12,7 @@ import { useNavigation } from 'expo-router';
 import { UniversalDatePicker } from '@/components/UniversalDatePicker';
 import { ListTodo, CheckCircle2, ChevronDown, ChevronRight } from 'lucide-react-native';
 
-import { useTheme, Typography, FAB } from '@bucketlist/ui';
+import { KeyboardAvoider, useTheme, Typography, FAB } from '@bucketlist/ui';
 import { gold } from '@bucketlist/ui/src/tokens/colors';
 import { TaskCompactSkeleton } from '@/components/TaskSkeletons';
 import { DraggableTaskList } from '@/components/DraggableTaskList';
@@ -156,7 +156,7 @@ export default function DailyTasksScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <View style={{ flex: 1 }}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         {/* Content Area */}
         <ScrollView
           ref={scrollRef}
@@ -646,7 +646,7 @@ export default function DailyTasksScreen() {
             }}
           />
         )}
-      </View>
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

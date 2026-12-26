@@ -7,7 +7,6 @@ import {
   TextInput,
   ScrollView,
   StyleSheet,
-  KeyboardAvoidingView,
   Platform,
   useWindowDimensions,
 } from 'react-native';
@@ -23,7 +22,7 @@ import {
 import { format, addDays } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { getDateFnsLocale } from '@/utils/dateLocale';
-import { gold, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, gold, useTheme } from '@bucketlist/ui';
 import { styles } from '../styles/explore.styles';
 import { RecurrenceSelector } from './RecurrenceSelector';
 import { parseLocalDate, toDateString } from '../utils/dailyTaskDateUtils';
@@ -156,10 +155,7 @@ export const CreateDailyTaskModal: React.FC<CreateDailyTaskModalProps> = ({
       onRequestClose={onClose}
       onShow={handleShow}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.modalOverlay}
-      >
+      <KeyboardAvoider style={styles.modalOverlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={[styles.fullModalCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
           <View style={styles.modalHeader}>
@@ -591,7 +587,7 @@ export const CreateDailyTaskModal: React.FC<CreateDailyTaskModalProps> = ({
           </View>
         </View>
         {renderTagModal}
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 };

@@ -24,7 +24,7 @@ import {
   Ban,
   Calendar,
 } from 'lucide-react-native';
-import { Avatar, PageTitle, fontFamily, gold, useTheme, themedStyleSheet } from '@bucketlist/ui';
+import { KeyboardAvoider, Avatar, PageTitle, fontFamily, gold, useTheme, themedStyleSheet } from '@bucketlist/ui';
 import { useIsAdmin } from '../../src/hooks/useCurrentUserProfile';
 import { useAdminUsers, type AdminUserProfile } from '../../src/hooks/useAdminUsers';
 import { useAuthStore } from '../../src/stores/auth.store';
@@ -214,7 +214,7 @@ export default function AdminUsersScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
+    <KeyboardAvoider style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable
@@ -380,7 +380,7 @@ export default function AdminUsersScreen() {
           }
         />
       )}
-    </View>
+    </KeyboardAvoider>
   );
 }
 

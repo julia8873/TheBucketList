@@ -6,14 +6,12 @@ import {
   TextInput,
   Pressable,
   ScrollView,
-  Platform,
-  KeyboardAvoidingView,
   ActivityIndicator,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
-import { PageTitle, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, PageTitle, useTheme } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { CollaboratorPickerSheet } from '../../src/components/CollaboratorPickerSheet';
 import { TagAssignSheet } from '../../src/components/TagAssignSheet';
@@ -86,10 +84,7 @@ export default function CreateAlbumScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} edges={['top']}>
-      <KeyboardAvoidingView
-        style={[styles.container, { backgroundColor: theme.colors.background }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoider style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <ScrollView
           contentContainerStyle={{ paddingTop: 14, paddingBottom: 130 }}
           keyboardShouldPersistTaps="handled"
@@ -213,7 +208,7 @@ export default function CreateAlbumScreen() {
             />
           )}
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
 
       <CollaboratorPickerSheet
         visible={showCollaboratorPicker}

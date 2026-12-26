@@ -5,7 +5,6 @@ import {
   TextInput,
   Pressable,
   Modal,
-  KeyboardAvoidingView,
   ScrollView,
   Platform,
   StyleSheet,
@@ -28,7 +27,7 @@ import { format, addDays } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { getDateFnsLocale } from '@/utils/dateLocale';
 
-import { gold, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, gold, useTheme } from '@bucketlist/ui';
 import { styles } from '../styles/explore.styles';
 import type {
   DailyTask,
@@ -192,10 +191,7 @@ export function EditDailyTaskModal({
         onRequestClose={onClose}
         onShow={handleShow}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
+        <KeyboardAvoider style={styles.modalOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
           <View style={[styles.fullModalCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
             <View style={styles.modalHeader}>
@@ -600,7 +596,7 @@ export function EditDailyTaskModal({
             </ScrollView>
           </View>
           {nestedTagModal}
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
       </Modal>
 
       {/* UniversalDatePicker for Edit Modal */}

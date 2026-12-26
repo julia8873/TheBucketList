@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   Linking,
   Platform,
-  KeyboardAvoidingView,
   ScrollView,
   BackHandler,
 } from 'react-native';
@@ -18,7 +17,7 @@ import { Image as ExpoImage } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
 import { X, Globe, Clipboard as ClipboardIcon, ExternalLink, Check, AlertCircle } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { gold, useTheme, toast } from '@bucketlist/ui';
+import { KeyboardAvoider, gold, useTheme, toast } from '@bucketlist/ui';
 import { resolveImageUrl, resolveImageUrlAsync, isValidImageUrl } from '../utils/imageUrlResolver';
 
 interface ImageLinkModalProps {
@@ -162,18 +161,14 @@ export function ImageLinkModal({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.backdrop}>
+      <KeyboardAvoider style={styles.backdrop} topInset={insets.top}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}
         />
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardAvoid}
-          keyboardVerticalOffset={0}
-        >
+        <View style={styles.keyboardAvoid}>
           <View
             style={[
               styles.sheet,
@@ -398,8 +393,8 @@ export function ImageLinkModal({
               </Pressable>
             </View>
           </View>
-        </KeyboardAvoidingView>
-      </View>
+        </View>
+      </KeyboardAvoider>
     </Modal>
   );
 }

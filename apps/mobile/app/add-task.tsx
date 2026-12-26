@@ -6,13 +6,11 @@ import {
   TextInput,
   ScrollView,
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, Folder, Search, Plus } from 'lucide-react-native';
-import { PageTitle } from '@bucketlist/ui';
+import { KeyboardAvoider, PageTitle } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { TagFilterSheet } from '../src/components/TagFilterSheet';
 
@@ -66,10 +64,7 @@ export default function AddTaskScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoider style={styles.container}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: Math.max(52, insets.top + 10) }]}>
         <Pressable
@@ -219,6 +214,6 @@ export default function AddTaskScreen() {
           router.push('/tags' as any);
         }}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }

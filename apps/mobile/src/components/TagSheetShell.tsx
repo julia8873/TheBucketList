@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
-  KeyboardAvoidingView,
   Modal,
   PanResponder,
   Platform,
@@ -12,8 +11,9 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, useTheme } from '@bucketlist/ui';
 
 const SCREEN_H = Dimensions.get('window').height;
 /** Altura de las hojas de etiquetas (igual que el diseño: ~690 en 844). */
@@ -36,6 +36,7 @@ export function TagSheetShell({
  visible, onClose, fixedHeight, children }: TagSheetShellProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
 
   if (visible && !mounted) {
@@ -112,7 +113,7 @@ export function TagSheetShell({
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={() => closeRef.current()} statusBarTranslucent>
-      <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoider style={styles.overlay} topInset={insets.top}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdrop }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => closeRef.current()} accessibilityLabel={t('tags.close_label', { defaultValue: 'Cerrar' })} />
         </Animated.View>
@@ -128,6 +129,7 @@ export function TagSheetShell({
             styles.sheet,
             { backgroundColor: theme.colors.surfaceElevated ?? theme.colors.surface, borderColor: theme.dark ? '#2C2C35' : theme.colors.border },
             fixedHeight ? { height: fixedHeight } : { maxHeight: MAX_H },
+            { flexShrink: 1 },
             { transform: [{ translateY }] },
           ]}
         >
@@ -136,7 +138,7 @@ export function TagSheetShell({
           </View>
           <View style={fixedHeight ? styles.fill : styles.shrink}>{children}</View>
         </Animated.View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

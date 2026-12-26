@@ -12,7 +12,6 @@ import {
   useWindowDimensions,
   Image,
   Alert,
-  KeyboardAvoidingView,
 } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -38,7 +37,7 @@ import {
   Lock,
   Crop,
 } from 'lucide-react-native';
-import { Typography, ConfirmDialog, fontFamily, toast } from '@bucketlist/ui';
+import { KeyboardAvoider, Typography, ConfirmDialog, fontFamily, toast } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { gold } from '@bucketlist/ui/src/tokens/colors';
 import { storageApi } from '../services/api/storage';
@@ -770,9 +769,9 @@ export function BucketPhotoViewer({
 
         {/* Editor de título de la foto (mismo panel inferior que la visibilidad) */}
         {titleEditorVisible && currentPhoto && (
-          <View style={[StyleSheet.absoluteFillObject, styles.dateModalBackdrop, { zIndex: 9999 }]}>
+          <KeyboardAvoider style={[StyleSheet.absoluteFillObject, styles.dateModalBackdrop, { zIndex: 9999 }]}>
             <Pressable style={StyleSheet.absoluteFillObject} onPress={() => setTitleEditorVisible(false)} />
-            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <View>
               <View style={styles.visibilityModalContent}>
                 <View style={styles.dateModalHeader}>
                   <Typography variant="bodySemibold" color="#FFF">
@@ -808,8 +807,8 @@ export function BucketPhotoViewer({
                   </Pressable>
                 </View>
               </View>
-            </KeyboardAvoidingView>
-          </View>
+            </View>
+          </KeyboardAvoider>
         )}
 
         {/* Selector de fecha (inline overlay en iOS para evitar conflictos de Modal anidado) */}

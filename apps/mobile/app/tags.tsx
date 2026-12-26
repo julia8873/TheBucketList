@@ -5,7 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router';
 import { useTranslation } from '@bucketlist/shared';
 import { ChevronLeft, Pencil, Search, Tag as TagIcon, X } from 'lucide-react-native';
-import { FilterChip, fontFamily, useTheme, PageTitle } from '@bucketlist/ui';
+import { KeyboardAvoider, FilterChip, fontFamily, useTheme, PageTitle } from '@bucketlist/ui';
 import { TagBadge } from '../src/components/TagBadge';
 import { TagEditSheet } from '../src/components/TagEditSheet';
 import { sortTags, useTagUsage, useTags, type Tag } from '../src/hooks/useTags';
@@ -69,6 +69,7 @@ export default function TagsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <KeyboardAvoider style={{ flex: 1 }}>
       {/* Cabecera */}
       <View style={styles.header}>
         <Pressable
@@ -189,6 +190,7 @@ export default function TagsScreen() {
         usageCount={editing ? counts[editing.id] ?? 0 : 0}
         onClose={() => setSheetOpen(false)}
       />
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

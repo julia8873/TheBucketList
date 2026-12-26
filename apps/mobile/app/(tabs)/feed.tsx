@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { InteractionManager, ScrollView, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter, useNavigation, useLocalSearchParams } from 'expo-router';
-import { useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, useTheme } from '@bucketlist/ui';
 import { useFeed, useExploreFeed, useFriendsAlbums, useExploreAlbums, useSearchFeed } from '../../src/hooks/useFeed';
 import { useIncomingRequestCount } from '../../src/hooks/useFriends';
 import { useUnreadCount } from '../../src/hooks/useNotifications';
@@ -351,6 +351,7 @@ export default function FeedScreen() {
   return (
     <ItemParticipantsProvider value={participantsValue}>
       <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
+        <KeyboardAvoider style={{ flex: 1 }}>
         {!listReady ? (
           // Mientras tanto se ve la cabecera con esqueletos (nunca una pantalla en negro)
           <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 72 }} showsVerticalScrollIndicator={false}>
@@ -411,6 +412,7 @@ export default function FeedScreen() {
             galleryColumns={galleryColumns}
           />
         )}
+        </KeyboardAvoider>
       </SafeAreaView>
     </ItemParticipantsProvider>
   );

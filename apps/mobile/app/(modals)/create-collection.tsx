@@ -2,7 +2,7 @@ import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { themedStyleSheet } from '@bucketlist/ui';
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, Platform, KeyboardAvoidingView, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -17,7 +17,7 @@ import {
   Pencil,
   X,
 } from 'lucide-react-native';
-import { Typography, gold, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, Typography, gold, useTheme } from '@bucketlist/ui';
 import { useIsAdmin } from '../../src/hooks/useCurrentUserProfile';
 import {
   useCreateCollection,
@@ -291,10 +291,7 @@ export default function CreateCollectionModal() {
 
   return (
     <View style={styles.container}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoider style={styles.container}>
         <ScrollView
           contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 40) + 90 }}
           showsVerticalScrollIndicator={false}
@@ -622,7 +619,7 @@ export default function CreateCollectionModal() {
             )}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </View>
   );
 }

@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Check, ListChecks } from 'lucide-react-native';
-import { Typography, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, Typography, useTheme } from '@bucketlist/ui';
 import { gold } from '@bucketlist/ui/src/tokens/colors';
 import { useTranslation } from '@bucketlist/shared';
 import { supabase } from '../services/supabase';
@@ -161,7 +159,7 @@ export function AlbumTaskPickerSheet({ visible, selected, excludeIds = [], onTog
 
   return (
     <Modal visible transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         <View style={sheetStyles.sheetBackdrop}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('collab_picker.close')} />
           <View
@@ -259,7 +257,7 @@ export function AlbumTaskPickerSheet({ visible, selected, excludeIds = [], onTog
             </Pressable>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

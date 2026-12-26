@@ -10,9 +10,8 @@ import {
   Animated,
   StyleSheet,
   Dimensions,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
+import { KeyboardAvoider } from './KeyboardAvoider';
 import { useTheme } from '../theme/useTheme';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -75,10 +74,7 @@ export function BottomSheet({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <KeyboardAvoidingView
-        style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoider style={styles.overlay}>
         {/* Backdrop */}
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: overlayOpacity }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
@@ -90,6 +86,7 @@ export function BottomSheet({
             styles.sheet,
             {
               height: snapHeight,
+              flexShrink: 1,
               backgroundColor: theme.colors.surfaceElevated,
               transform: [{ translateY }],
             },
@@ -99,7 +96,7 @@ export function BottomSheet({
           <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
           {children}
         </Animated.View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

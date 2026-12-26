@@ -2,7 +2,7 @@ import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import { themedStyleSheet } from '@bucketlist/ui';
 import React, { useState } from 'react';
-import { View, Text, FlatList, TextInput, Pressable, ActivityIndicator, StyleSheet, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { View, Text, FlatList, TextInput, Pressable, ActivityIndicator, StyleSheet, Keyboard } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -13,7 +13,7 @@ import {
   Crown,
   ShieldAlert,
 } from 'lucide-react-native';
-import { Avatar, PageTitle, fontFamily, gold, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, Avatar, PageTitle, fontFamily, gold, useTheme } from '@bucketlist/ui';
 import { useIsAdmin } from '../../src/hooks/useCurrentUserProfile';
 import {
   useAdminsList,
@@ -109,10 +109,7 @@ export default function ManageAdminsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
+      <KeyboardAvoider style={{ flex: 1 }}>
         {/* Header */}
         <View style={styles.header}>
           <Pressable
@@ -243,7 +240,7 @@ export default function ManageAdminsScreen() {
             />
           )}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </View>
   );
 }
