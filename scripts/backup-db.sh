@@ -24,6 +24,17 @@ case "$DB_URL" in
   *:6543/*) fail "SUPABASE_DB_URL_PROD usa el Transaction pooler (puerto 6543). Usa la de Session pooler (puerto 5432)." ;;
 esac
 
+# Los errores de pg_dump pueden incluir trozos de una dirección mal escrita, contraseña incluida, y los
+# registros de Actions son públicos: se comprueba el formato antes de usarla, sin mostrar nunca el valor.
+PCT='%[0-9A-Fa-f]{2}'
+URL_RE="^postgres(ql)?://([A-Za-z0-9._-]|$PCT)+:([A-Za-z0-9._~!\$&'()*+,;=-]|$PCT)+@[A-Za-z0-9.-]+:[0-9]+/[A-Za-z0-9_]+(\\?[A-Za-z0-9_=&.-]*)?\$"
+[[ "$DB_URL" != *"["* && "$DB_URL" != *"]"* ]] || fail "SUPABASE_DB_URL_PROD contiene corchetes: quita también los [ ] que rodean la contraseña."
+[[ "$DB_URL" =~ $URL_RE ]] || fail "SUPABASE_DB_URL_PROD no tiene un formato válido: la contraseña tiene símbolos sin codificar o hay espacios. Lo más fácil es usar una contraseña solo con letras y números."
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  USERINFO="${DB_URL#*://}"; USERINFO="${USERINFO%%@*}"
+  echo "::add-mask::${USERINFO#*:}"
+fi
+
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT_DIR"
