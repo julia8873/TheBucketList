@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.15] - 2026-12-26
+
+### Added
+- Accept or decline an album collaboration invite from inside the album.
+- Screen to verify the email address with a code when creating an account.
+
+### Changed
+- Changing the account email now requires confirming the new address first.
+
+### Fixed
+- Private tasks inside albums are no longer visible to other people.
+- Album invites stay pending until they are accepted.
+- Album tags are visible to followers on followers-only albums.
+- Private tasks are left out when a public album is promoted to a collection.
+
+### Security
+- Stricter permissions for photos, covers and other people's content.
+- Emails and push tokens are no longer exposed in profiles.
+- Push notifications are only sent for notifications that really exist.
+
 ## [1.0.0] - 2026-10-26
 
 ### Added
