@@ -34,7 +34,7 @@
 | Pause threshold | 7 days inactivity | — | GitHub Actions anti-pause cron | Project paused alert |
 
 ### Anti-pause strategy
-GitHub Actions cron runs every 5 days (`.github/workflows/anti-pause.yml`) and pings both staging and production projects via a lightweight REST query on `app_config`. This resets the inactivity timer.
+GitHub Actions cron runs every day (`.github/workflows/anti-pause.yml`) and pings both staging and production projects via a lightweight REST query on `app_config`. This resets the inactivity timer.
 
 ---
 

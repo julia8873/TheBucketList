@@ -72,39 +72,33 @@ supabase db push --project-ref PROD_REF --dry-run
 
 ## 5. Database Backup & Restore
 
+`.github/workflows/anti-pause.yml` makes an encrypted backup every day with `scripts/backup-db.sh` and keeps it for 30 days (**Actions** → run → **Artifacts**). The job fails if no valid backup was made.
+
+> The repository is public, so anyone signed in to GitHub can download the artifacts: the passphrase is their only protection. Keep it in a password manager; without it the backups cannot be recovered.
+>
+> Backups include the database (accounts, profiles, tasks, albums) but **not** the Storage files (photos and covers).
+
+### Required secrets (Settings → Secrets and variables → Actions → Repository secrets)
+- `SUPABASE_DB_URL_PROD`: Supabase Dashboard → **Connect** → **Session pooler** (port 5432), with the database password included. Percent-encode special characters in the password. The direct connection does not work from GitHub (IPv6 only).
+- `BACKUP_ENCRYPTION_PASSPHRASE`: 20 characters or more.
+
 ### Manual backup
 ```bash
-TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-PGPASSWORD="$DB_PASSWORD" pg_dump \
-  "$SUPABASE_DB_URL_PROD" \
-  --no-password \
-  --format=custom \
-  --no-acl \
-  --no-owner \
-  -f "backup_${TIMESTAMP}.dump"
-
-# Encrypt
-gpg --symmetric --batch --passphrase "$BACKUP_PASSPHRASE" "backup_${TIMESTAMP}.dump"
-rm "backup_${TIMESTAMP}.dump"
+# Export both variables first (requires Docker)
+scripts/backup-db.sh ./backups
 ```
 
 ### Restore from backup
+Restore into a **new or local** project first and check it before touching production.
 ```bash
-# Decrypt
-gpg --decrypt backup_20261005_060000.dump.gpg > restore.dump
+gpg --decrypt backup_YYYYMMDD_HHMMSS.dump.gpg > restore.dump
 
-# Restore (⚠️ this overwrites all data)
-PGPASSWORD="$DB_PASSWORD" pg_restore \
-  --no-password \
-  --clean \
-  --if-exists \
-  -d "$SUPABASE_DB_URL_PROD" \
-  restore.dump
+# App data only (schema `public`). ⚠️ Overwrites the target database
+pg_restore --no-owner --clean --if-exists --schema public -d "$TARGET_DB_URL" restore.dump
 
 rm restore.dump
 ```
-
-> Automated backups run weekly via GitHub Actions `anti-pause.yml`. Artifacts retained 30 days.
+Accounts are in the `auth` schema and must exist before restoring `public` into an empty project: `pg_restore --data-only --schema auth --table users --table identities …`.
 
 ---
 

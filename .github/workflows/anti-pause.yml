@@ -1,66 +1,67 @@
-name: Anti-pause (Keep Supabase Alive)
+name: Anti-pause y copia de seguridad
 
 on:
   schedule:
-    # Every 5 days at 06:00 UTC — well within the 7-day pause window
-    - cron: '0 6 */5 * *'
-  workflow_dispatch:  # allow manual trigger
+    # Cada día a las 06:17 UTC: Supabase pausa los proyectos tras 7 días sin actividad
+    - cron: '17 6 * * *'
+  workflow_dispatch:  # permite lanzarla a mano
+
+permissions:
+  contents: read
+
+concurrency:
+  group: anti-pause
+  cancel-in-progress: false
 
 jobs:
+  # Los dos trabajos son independientes: si uno falla, el otro se ejecuta igualmente
   ping:
-    name: Ping Supabase Staging + Prod
+    name: Ping Supabase
     runs-on: ubuntu-latest
-    # El contexto `secrets` NO se puede usar en `if:` de un paso. Se exponen como variables
-    # de entorno del job y los `if:` comprueban `env.*`.
+    timeout-minutes: 5
     env:
-      SUPABASE_URL_PROD: ${{ secrets.SUPABASE_URL_PROD }}
-      SUPABASE_DB_URL_PROD: ${{ secrets.SUPABASE_DB_URL_PROD }}
+      URL_PROD: ${{ secrets.SUPABASE_URL_PROD || 'https://fazxqjznuehrwkungmjm.supabase.co' }}
+      KEY_PROD: ${{ secrets.SUPABASE_ANON_KEY_PROD }}
+      URL_STAGING: ${{ secrets.SUPABASE_URL_STAGING }}
+      KEY_STAGING: ${{ secrets.SUPABASE_ANON_KEY_STAGING }}
     steps:
-      - name: Ping staging
-        run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.SUPABASE_URL_STAGING }}/rest/v1/app_config?select=key&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY_STAGING }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY_STAGING }}")
-          echo "Staging status: $STATUS"
-          [ "$STATUS" = "200" ] || echo "Warning: staging returned $STATUS"
+      - uses: actions/checkout@v4
 
       - name: Ping production
-        if: ${{ env.SUPABASE_URL_PROD != '' }}
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.SUPABASE_URL_PROD }}/rest/v1/app_config?select=key&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY_PROD }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY_PROD }}")
+          # La clave anónima es pública y ya está en el código de la web: sirve si no hay secreto
+          KEY="${KEY_PROD:-$(grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' 'apps/mobile/functions/preview-image/[id].js' | head -n1)}"
+          STATUS=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors --max-time 30 \
+            "$URL_PROD/rest/v1/app_config?select=key&limit=1" -H "apikey: $KEY") || true
           echo "Production status: $STATUS"
-          [ "$STATUS" = "200" ] || echo "Warning: production returned $STATUS"
+          [ "$STATUS" = "200" ] || { echo "::error::Producción ha respondido $STATUS"; exit 1; }
 
-      - name: Weekly backup (prod)
-        # Run backup on Mondays (weekday 1)
-        if: ${{ github.event_name == 'schedule' && env.SUPABASE_DB_URL_PROD != '' }}
+      - name: Ping staging
+        if: ${{ !cancelled() && env.URL_STAGING != '' }}
         run: |
-          TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-          echo "Backup timestamp: $TIMESTAMP"
-          # pg_dump is run via Supabase's pg connection URL
-          PGPASSWORD="${{ secrets.SUPABASE_DB_PASSWORD_PROD }}" pg_dump \
-            "${{ secrets.SUPABASE_DB_URL_PROD }}" \
-            --no-password \
-            --format=custom \
-            --no-acl \
-            --no-owner \
-            -f "backup_${TIMESTAMP}.dump" || true
-          # Encrypt and clean up
-          if [ -f "backup_${TIMESTAMP}.dump" ]; then
-            gpg --symmetric --batch --passphrase "${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}" \
-                "backup_${TIMESTAMP}.dump"
-            rm "backup_${TIMESTAMP}.dump"
-            echo "Backup encrypted: backup_${TIMESTAMP}.dump.gpg"
-          fi
+          STATUS=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors --max-time 30 \
+            "$URL_STAGING/rest/v1/app_config?select=key&limit=1" -H "apikey: $KEY_STAGING") || true
+          echo "Staging status: $STATUS"
+          [ "$STATUS" = "200" ] || echo "::warning::Staging ha respondido $STATUS"
 
-      - name: Upload encrypted backup
-        if: ${{ env.SUPABASE_DB_URL_PROD != '' }}
+  backup:
+    name: Copia de la base de datos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crear la copia cifrada
+        env:
+          SUPABASE_DB_URL_PROD: ${{ secrets.SUPABASE_DB_URL_PROD }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: scripts/backup-db.sh backup
+
+      - name: Guardar la copia
         uses: actions/upload-artifact@v4
         with:
-          name: db-backup-${{ github.run_id }}
-          path: "*.dump.gpg"
+          name: db-backup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: backup/*.dump.gpg
+          if-no-files-found: error
           retention-days: 30
+          compression-level: 0
