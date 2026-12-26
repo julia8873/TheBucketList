@@ -113,10 +113,13 @@
           "android": {
             "compileSdkVersion": 36,
             "targetSdkVersion": 36,
-            "minSdkVersion": 29
+            "minSdkVersion": 29,
+            "enableMinifyInReleaseBuilds": true,
+            "extraProguardRules": "# Expo lee estas anotaciones por reflexion: si R8 las renombra, la galeria y la camara dejan de abrirse sin mostrar ningun error (expo/expo#51206)\n-keep @interface expo.modules.kotlin.records.** { *; }\n# El codigo de los errores de Expo se deduce del nombre de la clase\n-keepnames class * extends expo.modules.kotlin.exception.CodedException"
           }
         }
       ],
+      "./plugins/withR8Optimization",
       [
         "expo-splash-screen",
         {
