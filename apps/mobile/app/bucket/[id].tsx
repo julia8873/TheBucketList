@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Typography, useTheme, HEART_COLOR, toast } from '@bucketlist/ui';
+import { KeyboardAvoider, Typography, useTheme, HEART_COLOR, toast } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { gold, dark } from '@bucketlist/ui/src/tokens/colors';
 import {
@@ -155,7 +155,7 @@ export default function BucketDetailScreen() {
   const { bucket } = state;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoider style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <StatusBar barStyle="light-content" />
 
       <ScrollView
@@ -900,6 +900,6 @@ export default function BucketDetailScreen() {
         onSave={(u) => void state.handleSaveDriveUrl(u)}
         canEdit={state.canEdit}
       />
-    </View>
+    </KeyboardAvoider>
   );
 }

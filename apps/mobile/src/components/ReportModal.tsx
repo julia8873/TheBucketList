@@ -7,12 +7,11 @@ import {
   TextInput,
   StyleSheet,
   ActivityIndicator,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
 import { Flag, X, ShieldAlert } from 'lucide-react-native';
-import { fontFamily, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, fontFamily, useTheme } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 
 export type ReportTargetKind = 'user' | 'bucket' | 'album' | 'comment';
@@ -108,16 +107,13 @@ export function ReportModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View
+      <KeyboardAvoider
         style={[
           styles.backdrop,
           { backgroundColor: theme.dark ? 'rgba(0,0,0,0.75)' : 'rgba(26,20,16,0.5)' },
         ]}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardView}
-        >
+        <View style={styles.keyboardView}>
           <View style={[styles.card, { backgroundColor: c.surfaceElevated, borderColor: c.border }]}>
             {/* Cabecera */}
             <View style={styles.header}>
@@ -235,8 +231,8 @@ export function ReportModal({
               </View>
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
-      </View>
+        </View>
+      </KeyboardAvoider>
     </Modal>
   );
 }

@@ -12,6 +12,7 @@ export * from './components/FAB';
 export * from './components/FilterChip';
 export * from './components/Icon';
 export * from './components/Input';
+export * from './components/KeyboardAvoider';
 export * from './components/PageTitle';
 export * from './components/Pill';
 export * from './components/ProgressBar';

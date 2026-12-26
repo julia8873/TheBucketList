@@ -1,7 +1,7 @@
 import { goBackOrHome } from '@/utils/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -9,7 +9,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera, ChevronLeft, Lock } from 'lucide-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Avatar, fontFamily, useTheme, PageTitle, toast } from '@bucketlist/ui';
+import { KeyboardAvoider, Avatar, fontFamily, useTheme, PageTitle, toast } from '@bucketlist/ui';
 import { supabase } from '../../src/services/supabase';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { OptionDialog } from '../../src/components/SettingsParts';
@@ -198,7 +198,7 @@ export default function EditProfileScreen() {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoider style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <Pressable
@@ -307,7 +307,7 @@ export default function EditProfileScreen() {
             )}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
       <OptionDialog<'gallery' | 'remove'>
         visible={photoMenu}
         title={t('profile.photo_options', { defaultValue: 'Foto de perfil' })}

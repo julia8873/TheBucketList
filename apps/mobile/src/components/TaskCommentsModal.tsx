@@ -80,6 +80,8 @@ function TaskCommentsModalContent({
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  // Android da el alto del teclado sin contar la barra de navegación que queda debajo; iOS sí la incluye
+  const keyboardSpace = keyboardHeight + (Platform.OS === 'android' ? insets.bottom : 0);
 
   useEffect(() => {
     const showSub = Keyboard.addListener(
@@ -220,7 +222,7 @@ function TaskCommentsModalContent({
       <View
         style={[
           styles.overlay,
-          isKeyboardVisible && { paddingBottom: keyboardHeight, paddingTop: insets.top + 8 },
+          isKeyboardVisible && { paddingBottom: keyboardSpace, paddingTop: insets.top + 8 },
         ]}
       >
         <Pressable
@@ -230,7 +232,7 @@ function TaskCommentsModalContent({
             onClose();
           }}
         />
-        <View style={[styles.sheetContent, { backgroundColor: theme.colors.background, borderColor: theme.colors.border }, { maxHeight: isKeyboardVisible ? Math.min(Math.round(windowHeight * 0.7), windowHeight - keyboardHeight - insets.top - 8) : Math.round(windowHeight * 0.7) }]}>
+        <View style={[styles.sheetContent, { backgroundColor: theme.colors.background, borderColor: theme.colors.border }, { maxHeight: isKeyboardVisible ? Math.min(Math.round(windowHeight * 0.7), windowHeight - keyboardSpace - insets.top - 8) : Math.round(windowHeight * 0.7) }]}>
           {/* Header */}
           <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
             <View style={styles.headerLeft}>

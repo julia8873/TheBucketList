@@ -4,7 +4,7 @@ import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft, Search, X } from 'lucide-react-native';
-import { SegmentedControl, gold, useTheme, PageTitle, EmptyState } from '@bucketlist/ui';
+import { KeyboardAvoider, SegmentedControl, gold, useTheme, PageTitle, EmptyState } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../src/services/supabase';
@@ -195,6 +195,7 @@ export default function FriendsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <KeyboardAvoider style={{ flex: 1 }}>
       <View style={styles.header}>
         <Pressable
           onPress={goBack}
@@ -363,6 +364,7 @@ export default function FriendsScreen() {
           />
         )}
       </ScrollView>
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

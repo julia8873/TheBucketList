@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useEffect, useMemo } from 'react';
 import { View, Text, Pressable, ScrollView, RefreshControl, BackHandler, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  KeyboardAvoider,
   useTheme,
   SegmentedControl,
   AlbumCard,
@@ -795,6 +796,7 @@ export default function MyListScreen() {
   return (
     <ItemParticipantsProvider value={participantsValue}>
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
+      <KeyboardAvoider style={{ flex: 1 }}>
       {/* Tab: Tareas */}
       {state.activeTab === 'list' && (
         <View style={{ flex: 1 }}>
@@ -1383,6 +1385,7 @@ export default function MyListScreen() {
         initialTab={state.activeTab === 'albums' ? 'albums' : 'tasks'}
         initialMode={state.activeTab === 'albums' ? state.albumViewMode : state.taskViewMode}
       />
+      </KeyboardAvoider>
     </SafeAreaView>
     </ItemParticipantsProvider>
   );

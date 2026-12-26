@@ -23,7 +23,7 @@ import {
   ChevronDown,
   GripVertical,
 } from 'lucide-react-native';
-import { PageTitle, fontFamily, gold, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, PageTitle, fontFamily, gold, useTheme } from '@bucketlist/ui';
 import { useIsAdmin } from '../../src/hooks/useCurrentUserProfile';
 import {
   useCollections,
@@ -246,7 +246,7 @@ export default function ManageCollectionsScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
+    <KeyboardAvoider style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable
@@ -471,7 +471,7 @@ export default function ManageCollectionsScreen() {
           )}
         </>
       )}
-    </View>
+    </KeyboardAvoider>
   );
 }
 

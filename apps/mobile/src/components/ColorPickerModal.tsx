@@ -10,12 +10,11 @@ import {
   ScrollView,
   StyleSheet,
   Platform,
-  KeyboardAvoidingView,
   PanResponder
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { X, Check, Trash2, Pipette, Hash } from 'lucide-react-native';
-import { useTheme, gold } from '@bucketlist/ui';
+import { KeyboardAvoider, useTheme, gold } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { useCustomColors, normalizeHexColor } from '@/hooks/useCustomColors';
 
@@ -213,10 +212,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({
 
   return (
     <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.overlay}
-      >
+      <KeyboardAvoider style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View
           style={[
@@ -240,7 +236,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({
             </Pressable>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 10 }}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 10 }}>
             {/* Color Preview & Hex Input Row */}
             <View style={styles.previewRow}>
               <View
@@ -425,7 +421,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({
             </Pressable>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 };

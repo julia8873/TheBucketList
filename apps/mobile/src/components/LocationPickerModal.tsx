@@ -6,12 +6,10 @@ import {
   Modal,
   Pressable,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
   ActivityIndicator,
 } from 'react-native';
 import { MapPin, X, Trash2, Check } from 'lucide-react-native';
-import { fontFamily } from '@bucketlist/ui';
+import { KeyboardAvoider, fontFamily } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { LocationAutocomplete, parseNominatimResults } from './LocationAutocomplete';
 
@@ -137,10 +135,7 @@ export function LocationPickerModal({
         animationType="fade"
         onRequestClose={onClose}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.keyboardView}
-        >
+        <KeyboardAvoider style={styles.keyboardView}>
           <Pressable style={styles.backdrop} onPress={onClose}>
             <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
               {/* Header */}
@@ -207,7 +202,7 @@ export function LocationPickerModal({
               ) : null}
             </Pressable>
           </Pressable>
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
       </Modal>
     );
   }

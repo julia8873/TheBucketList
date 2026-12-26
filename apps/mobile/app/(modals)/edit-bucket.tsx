@@ -1,11 +1,11 @@
 import { goBackOrHome } from '@/utils/navigation';
 import { Alert } from '@bucketlist/ui';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, Pressable } from 'react-native';
+import { View, Text, TextInput, ScrollView, Platform, ActivityIndicator, Pressable } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { PageTitle, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, PageTitle, useTheme } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import type { UpdateBucketForm } from '@bucketlist/shared';
 import { supabase } from '../../src/services/supabase';
@@ -391,10 +391,7 @@ export default function EditBucketModal() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
-      <KeyboardAvoidingView
-        style={[styles.container, { backgroundColor: theme.colors.background }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
+      <KeyboardAvoider style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           {/* CABECERA */}
           <View style={styles.header}>
@@ -623,7 +620,7 @@ export default function EditBucketModal() {
             )}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

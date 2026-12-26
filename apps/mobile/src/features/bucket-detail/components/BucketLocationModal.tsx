@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Modal, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
-import { Typography } from '@bucketlist/ui';
+import { View, Modal, Pressable } from 'react-native';
+import { KeyboardAvoider, Typography } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { gold, dark } from '@bucketlist/ui/src/tokens/colors';
 import { MapPin, X, Trash2 } from 'lucide-react-native';
@@ -31,10 +31,7 @@ export function BucketLocationModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
+      <KeyboardAvoider style={{ flex: 1 }}>
         <Pressable
           style={{
             flex: 1,
@@ -103,7 +100,7 @@ export function BucketLocationModal({
             ) : null}
           </Pressable>
         </Pressable>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

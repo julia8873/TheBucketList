@@ -9,13 +9,12 @@ import {
   ScrollView,
   Modal,
   ActivityIndicator,
-  KeyboardAvoidingView,
   Platform,
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Search, Check, Folder, FolderOpen, X, Globe, Lock, Users } from 'lucide-react-native';
-import { fontFamily, useTheme, getVisibilityStyle } from '@bucketlist/ui';
+import { KeyboardAvoider, fontFamily, useTheme, getVisibilityStyle } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { useAlbums, type AlbumWithProgress } from '../hooks/useAlbums';
 import { useAuthStore } from '../stores/auth.store';
@@ -87,17 +86,13 @@ export function AlbumPickerSheet({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
+      <KeyboardAvoider style={styles.backdrop} topInset={insets.top}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessibilityLabel={t('common.close') ?? 'Close'}
         />
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={[styles.sheetContainer, { height: sheetHeight }]}
-          keyboardVerticalOffset={0}
-        >
+        <View style={[styles.sheetContainer, { height: sheetHeight, flexShrink: 1 }]}>
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             {/* Header */}
             <View style={styles.header}>
@@ -219,8 +214,8 @@ export function AlbumPickerSheet({
               </ScrollView>
             )}
           </View>
-        </KeyboardAvoidingView>
-      </View>
+        </View>
+      </KeyboardAvoider>
     </Modal>
   );
 }

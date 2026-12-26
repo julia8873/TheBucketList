@@ -11,12 +11,11 @@ import {
     TextInput,
     StyleSheet,
     Dimensions,
-    KeyboardAvoidingView,
     Platform,
     ActivityIndicator,
 } from 'react-native';
 import { Search } from 'lucide-react-native';
-import { TagChip, useTheme } from '@bucketlist/ui';
+import { KeyboardAvoider, TagChip, useTheme } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { useTags, useCreateTag } from '../hooks/useTags';
 import { TagAppearanceFields } from './TagAppearanceFields';
@@ -412,7 +411,7 @@ export function TagPickerSheet({ visible, selectedTags, onChange, onClose }: Tag
 
     return (
         <Modal visible transparent animationType="none" onRequestClose={onBack} statusBarTranslucent>
-            <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <KeyboardAvoider style={styles.overlay}>
                 <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: backdrop }]}>
                     <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('tags.close_tags_accessibility')} />
                 </Animated.View>
@@ -425,6 +424,7 @@ export function TagPickerSheet({ visible, selectedTags, onChange, onClose }: Tag
                             borderColor: theme.colors.border,
                         },
                         mode === 'list' ? { height: SHEET_H } : { maxHeight: SHEET_H },
+                        { flexShrink: 1 },
                         { transform: [{ translateY }] },
                     ]}
                 >
@@ -435,7 +435,7 @@ export function TagPickerSheet({ visible, selectedTags, onChange, onClose }: Tag
                         {mode === 'list' ? renderList : renderCreate}
                     </Animated.View>
                 </Animated.View>
-            </KeyboardAvoidingView>
+            </KeyboardAvoider>
         </Modal>
     );
 }

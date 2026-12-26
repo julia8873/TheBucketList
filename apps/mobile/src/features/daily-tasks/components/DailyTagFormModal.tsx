@@ -7,12 +7,11 @@ import {
   TextInput,
   ScrollView,
   StyleSheet,
-  KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
 } from 'react-native';
 import { X, Check, Trash2, ChevronLeft, ChevronRight, Pipette } from 'lucide-react-native';
-import { useTheme, gold } from '@bucketlist/ui';
+import { KeyboardAvoider, useTheme, gold } from '@bucketlist/ui';
 import { useTranslation } from '@bucketlist/shared';
 import { ColorPickerModal, isColorDark } from '@/components/ColorPickerModal';
 import { useCustomColors } from '@/hooks/useCustomColors';
@@ -76,12 +75,9 @@ export const DailyTagFormModal: React.FC<DailyTagFormModalProps> = ({
   if (!visible) return null;
 
   const content = (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.modalOverlay}
-    >
+    <KeyboardAvoider style={styles.modalOverlay}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-      <View style={[styles.modalContent, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      <View style={[styles.modalContent, { maxHeight: '100%', backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
         <View style={styles.modalHeader}>
           <Text style={[styles.modalTitle, { color: theme.colors.foreground }]}>
             {editingDailyTag ? t('tags.edit_tag') : t('tags.new_tag')}
@@ -91,6 +87,11 @@ export const DailyTagFormModal: React.FC<DailyTagFormModalProps> = ({
           </Pressable>
         </View>
 
+        <ScrollView
+          style={{ flexGrow: 0 }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         {/* Input Name */}
         <Text style={[styles.fieldLabel, { color: theme.colors.foregroundMuted }]}>{t('tags.tag_name')}</Text>
         <TextInput
@@ -328,6 +329,8 @@ export const DailyTagFormModal: React.FC<DailyTagFormModalProps> = ({
           </Pressable>
         )}
 
+        </ScrollView>
+
         {/* Buttons */}
         <View style={styles.modalFooterRow}>
           <Pressable
@@ -365,7 +368,7 @@ export const DailyTagFormModal: React.FC<DailyTagFormModalProps> = ({
           </Pressable>
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 
   if (isNestedOverlay) {
