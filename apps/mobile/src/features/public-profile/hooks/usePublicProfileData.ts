@@ -3,6 +3,12 @@ import { supabase } from '../../../services/supabase';
 import { useAuthStore } from '../../../stores/auth.store';
 import { blockReportApi } from '../../../services/api/blockReport';
 import type { AlbumWithProgress } from '../../../hooks/useAlbums';
+import {
+  canSeeAlbumInProfile,
+  canSeeBucketInProfile,
+  fetchViewerAccess,
+  fetchViewerAlbumIds,
+} from '../sharedPrivateAccess';
 
 interface UsePublicProfileDataParams {
   id?: string;
@@ -45,14 +51,15 @@ export function usePublicProfileData({
     enabled: !!id,
   });
 
-  // Query for public buckets
+  // Tareas del perfil: las visibles y, en el de otra persona, también las privadas en las que colaboras
   const { data: buckets, isLoading: bucketsLoading, refetch: refetchBuckets } = useQuery({
-    queryKey: ['buckets', 'public', id, followStatus, !!publicOnly],
+    queryKey: ['buckets', 'public', id, followStatus, !!publicOnly, user?.id],
     queryFn: async () => {
       const baseSelect = `
         *,
         category:categories(slug, name_es, name_en),
         item_subtasks(done),
+        album_items(album_id),
         bucket_photos(id, storage_path, thumb_path, created_at, visibility)
       `;
 
@@ -63,11 +70,11 @@ export function usePublicProfileData({
         .neq('status', 'archived')
         .order('created_at', { ascending: false });
 
-      if (!isOwnProfile || publicOnly) {
+      if (isOwnProfile && publicOnly) {
         ownQuery = ownQuery.neq('visibility', 'private');
       }
 
-      const [ownRes, collabRowsRes, memberAlbumsRes] = await Promise.all([
+      const [ownRes, collabRowsRes, memberAlbumsRes, viewerAccess] = await Promise.all([
         ownQuery,
         supabase
           .from('bucket_collaborators')
@@ -79,6 +86,7 @@ export function usePublicProfileData({
           .select('album_id')
           .eq('user_id', id!)
           .eq('status', 'accepted'),
+        !isOwnProfile && user?.id ? fetchViewerAccess(user.id) : Promise.resolve(null),
       ]);
 
       if (ownRes.error) throw ownRes.error;
@@ -94,7 +102,7 @@ export function usePublicProfileData({
         .neq('status', 'archived')
         .order('created_at', { ascending: false });
 
-      if (!isOwnProfile || publicOnly) {
+      if (isOwnProfile && publicOnly) {
         sharedQuery = sharedQuery.neq('visibility', 'private');
       }
 
@@ -117,7 +125,7 @@ export function usePublicProfileData({
           .neq('status', 'archived')
           .order('created_at', { ascending: false });
 
-        if (!isOwnProfile || publicOnly) {
+        if (isOwnProfile && publicOnly) {
           albumQuery = albumQuery.neq('visibility', 'private');
         }
 
@@ -139,23 +147,28 @@ export function usePublicProfileData({
           merged.push(b);
         }
       }
-      return merged;
+      return isOwnProfile ? merged : merged.filter((b: any) => canSeeBucketInProfile(b, viewerAccess));
     },
     enabled: !!id && !isLocked && !isBlocked,
   });
 
-  // Query for public albums
+  // Álbumes del perfil: los visibles y, en el de otra persona, también los privados en los que colaboras
   const { data: publicAlbums, isLoading: albumsLoading, refetch: refetchAlbums } = useQuery({
-    queryKey: ['albums', 'public', id, followStatus],
+    queryKey: ['albums', 'public', id, followStatus, user?.id],
     queryFn: async (): Promise<AlbumWithProgress[]> => {
       if (!id) return [];
 
-      const { data: ownAlbums, error: ownErr } = await supabase
+      let ownQuery = supabase
         .from('albums')
         .select('*')
         .eq('owner_id', id)
-        .neq('visibility', 'private')
         .order('created_at', { ascending: false });
+      if (isOwnProfile) ownQuery = ownQuery.neq('visibility', 'private');
+
+      const [{ data: ownAlbums, error: ownErr }, viewerAlbumIds] = await Promise.all([
+        ownQuery,
+        !isOwnProfile && user?.id ? fetchViewerAlbumIds(user.id) : Promise.resolve(new Set<string>()),
+      ]);
 
       if (ownErr) throw ownErr;
 
@@ -169,12 +182,13 @@ export function usePublicProfileData({
 
         const sharedAlbumIds = (memberRows ?? []).map((m: any) => m.album_id);
         if (sharedAlbumIds.length > 0) {
-          const { data: memberAlbums } = await supabase
+          let memberQuery = supabase
             .from('albums')
             .select('*')
             .in('id', sharedAlbumIds)
-            .neq('visibility', 'private')
             .order('created_at', { ascending: false });
+          if (isOwnProfile) memberQuery = memberQuery.neq('visibility', 'private');
+          const { data: memberAlbums } = await memberQuery;
           sharedAlbums = memberAlbums ?? [];
         }
       } catch {
@@ -185,7 +199,7 @@ export function usePublicProfileData({
       const allAlbums = [
         ...(ownAlbums ?? []),
         ...sharedAlbums.filter((a: any) => !ownIds.has(a.id)),
-      ];
+      ].filter((a: any) => isOwnProfile || canSeeAlbumInProfile(a, user?.id, viewerAlbumIds));
 
       if (allAlbums.length === 0) return [];
 
